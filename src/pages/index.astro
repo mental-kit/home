@@ -1,0 +1,240 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AppCard from '../components/AppCard.astro';
+import { apps } from '../data/apps';
+
+const hasApps = apps.length > 0;
+const liveApps = apps.filter((app) => app.status === 'live');
+const noneLive = liveApps.length === 0;
+const currentYear = new Date().getFullYear();
+---
+
+<Layout>
+  <!-- 1. Header -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="/" class="logo" aria-label="MentalKit, accueil">MentalKit</a>
+      <p class="baseline">Des outils pour prendre soin de son mental</p>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <!-- 2. Section héro -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <h1 class="hero__title">
+          Des outils simples pour prendre soin de votre mental.
+        </h1>
+        <p class="hero__subtitle">
+          MentalKit rassemble de petits outils, chacun pensé pour un usage
+          précis. À utiliser librement, à votre rythme, quand vous en avez
+          besoin.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Grille des apps -->
+    <section class="apps" aria-labelledby="apps-title">
+      <div class="container">
+        <h2 id="apps-title" class="section-title">Les outils</h2>
+
+        {
+          hasApps ? (
+            <ul class="apps__grid" role="list">
+              {apps.map((app) => (
+                <li>
+                  <AppCard app={app} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="apps__empty">D'autres outils arrivent bientôt.</p>
+          )
+        }
+
+        {
+          hasApps && noneLive && (
+            <p class="apps__note">
+              Aucun outil n'est encore disponible — ils arrivent bientôt.
+            </p>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- 4. Section « À propos » -->
+    <section class="about" aria-labelledby="about-title">
+      <div class="container about__inner">
+        <h2 id="about-title" class="section-title">La démarche</h2>
+        <p>
+          MentalKit propose des outils simples et gratuits. L'idée est de rendre
+          accessibles quelques gestes de soin, sans complexité et sans pression.
+        </p>
+        <p>
+          Le respect de votre vie privée est au cœur du projet : <strong
+            >aucune donnée personnelle n'est collectée</strong
+          >, il n'y a <strong>aucun tracking</strong> et <strong
+            >aucun compte utilisateur</strong
+          > à créer. Vous ouvrez un outil, vous l'utilisez, c'est tout.
+        </p>
+        <p>
+          Quand un outil a besoin d'enregistrer quelque chose, il le fait
+          <strong>localement, sur votre appareil</strong> — et il vous le dit.
+          RétaPhilo, par exemple, garde tout en local et chiffré : rien ne
+          quitte votre téléphone.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Footer -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__made">Fait avec soin.</p>
+      <nav class="site-footer__nav" aria-label="Liens du pied de page">
+        <a href="#" rel="external">Code source (GitHub)</a>
+      </nav>
+      <p class="site-footer__legal">
+        Projet personnel, open source et non commercial. Non affilié à un
+        organisme de santé. © {currentYear} MentalKit.
+      </p>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  /* Header */
+  .site-header {
+    padding-block: var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .logo:hover {
+    text-decoration: none;
+    color: var(--color-accent);
+  }
+
+  .baseline {
+    font-size: 0.9rem;
+    color: var(--color-text-subtle);
+    margin: 0;
+  }
+
+  /* Héro */
+  .hero {
+    padding-block: var(--space-3xl) var(--space-2xl);
+  }
+
+  .hero__inner {
+    max-width: 44rem;
+  }
+
+  .hero__title {
+    font-size: clamp(1.9rem, 5vw, 2.9rem);
+    font-weight: 700;
+    margin-bottom: var(--space-lg);
+  }
+
+  .hero__subtitle {
+    font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+    color: var(--color-text-muted);
+    max-width: 38rem;
+  }
+
+  /* Titres de section */
+  .section-title {
+    font-size: 1.4rem;
+    margin-bottom: var(--space-lg);
+  }
+
+  /* Grille des apps */
+  .apps {
+    padding-block: var(--space-xl);
+  }
+
+  .apps__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .apps__empty {
+    padding: var(--space-2xl) var(--space-lg);
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .apps__note {
+    margin-top: var(--space-lg);
+    font-size: 0.9rem;
+    color: var(--color-text-subtle);
+  }
+
+  /* À propos */
+  .about {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+
+  .about__inner {
+    max-width: 44rem;
+  }
+
+  .about__inner p + p {
+    margin-top: var(--space-md);
+  }
+
+  .about strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* Footer */
+  .site-footer {
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .site-footer__made {
+    font-weight: 500;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .site-footer__nav a {
+    font-size: 0.925rem;
+  }
+
+  .site-footer__legal {
+    font-size: 0.825rem;
+    color: var(--color-text-subtle);
+    margin: 0;
+    max-width: 40rem;
+  }
+</style>
