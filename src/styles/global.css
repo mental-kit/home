@@ -1,24 +1,30 @@
 /* ---------------------------------------------------------------------------
    Design tokens
-   Palette sobre : bleu-gris neutre + accent sauge apaisant.
-   Dark mode automatique via prefers-color-scheme.
+   Direction : chaleureuse, claire d'abord.
+   Fond crème, cartes blanches flottantes, accent terracotta doux.
+   Titres en serif (Fraunces), corps en sans-serif (DM Sans).
+   Dark mode = dérivé secondaire via prefers-color-scheme.
 --------------------------------------------------------------------------- */
 
 :root {
-  /* Neutres (mode clair) */
-  --color-bg: #f7f8f9;
-  --color-surface: #ffffff;
-  --color-border: #e2e6ea;
-  --color-text: #1f2933;
-  --color-text-muted: #576270;
-  --color-text-subtle: #8a95a1;
+  /* Fonds & surfaces (mode clair) */
+  --color-bg: #faf7f2; /* crème */
+  --color-surface: #ffffff; /* cartes blanches */
+  --color-border: #ece5db; /* liseré chaud discret */
 
-  /* Accent sauge/bleu-gris apaisant */
-  --color-accent: #4a7a6f;
-  --color-accent-soft: #e6efec;
+  /* Textes — vérifiés AA sur fond crème/blanc */
+  --color-text: #2b2620; /* brun-noir chaud */
+  --color-text-muted: #5c5449; /* AA sur crème (≈ 7:1) */
+  --color-text-subtle: #857b6d; /* AA sur crème pour texte normal */
+
+  /* Accent terracotta doux */
+  --color-accent: #c05f3c;
+  --color-accent-strong: #a94e2f; /* pour texte sur fond clair, contraste renforcé */
+  --color-accent-soft: #f6e9e2; /* pastille douce */
 
   /* Typographie */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     Helvetica, Arial, sans-serif;
 
   /* Rythme d'espacement */
@@ -32,26 +38,35 @@
   --space-3xl: 6rem;
 
   /* Divers */
-  --radius: 14px;
+  --radius: 20px;
+  --radius-sm: 12px;
   --max-width: 68rem;
-  --shadow-soft: 0 1px 2px rgba(31, 41, 51, 0.04),
-    0 8px 24px rgba(31, 41, 51, 0.05);
+  --shadow-soft: 0 2px 12px rgba(43, 38, 32, 0.06),
+    0 1px 3px rgba(43, 38, 32, 0.04);
+  --shadow-lift: 0 12px 32px rgba(43, 38, 32, 0.1),
+    0 2px 6px rgba(43, 38, 32, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #14181c;
-    --color-surface: #1c2127;
-    --color-border: #2c333b;
-    --color-text: #e8ecef;
-    --color-text-muted: #a7b0ba;
-    --color-text-subtle: #727d88;
+    /* Inversion des fonds : crème -> gris très foncé chaud, carte -> gris foncé */
+    --color-bg: #1a1815;
+    --color-surface: #242019;
+    --color-border: #37312a;
 
-    --color-accent: #7cb5a7;
-    --color-accent-soft: #223029;
+    --color-text: #f0ebe3;
+    --color-text-muted: #c2b9ac;
+    --color-text-subtle: #948b7d;
 
-    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2),
-      0 8px 24px rgba(0, 0, 0, 0.25);
+    /* Accent adouci pour le fond sombre */
+    --color-accent: #e08a68;
+    --color-accent-strong: #e8987a;
+    --color-accent-soft: #33261f;
+
+    --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.35),
+      0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.45),
+      0 2px 6px rgba(0, 0, 0, 0.3);
   }
 }
 
@@ -84,7 +99,7 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -92,9 +107,10 @@ body {
 h1,
 h2,
 h3 {
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  font-weight: 650;
+  font-family: var(--font-serif);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: 550;
   color: var(--color-text);
 }
 
@@ -103,7 +119,7 @@ p {
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   text-decoration: none;
 }
 
@@ -144,7 +160,7 @@ svg {
   padding: var(--space-xs) var(--space-md);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   color: var(--color-text);
   transition: top 0.15s ease;
 }

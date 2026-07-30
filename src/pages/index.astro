@@ -78,10 +78,10 @@ const currentYear = new Date().getFullYear();
           > à créer. Vous ouvrez un outil, vous l'utilisez, c'est tout.
         </p>
         <p>
-          Quand un outil a besoin d'enregistrer quelque chose, il le fait
-          <strong>localement, sur votre appareil</strong> — et il vous le dit.
-          RétaPhilo, par exemple, garde tout en local et chiffré : rien ne
-          quitte votre téléphone.
+          Quand un outil a besoin d'enregistrer quelque chose, il le fait <strong
+            >localement, sur votre appareil</strong
+          > — et il vous le dit. RétaPhilo, par exemple, garde tout en local et
+          chiffré : rien ne quitte votre téléphone.
         </p>
       </div>
     </section>
@@ -117,15 +117,16 @@ const currentYear = new Date().getFullYear();
   }
 
   .logo {
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
     color: var(--color-text);
   }
 
   .logo:hover {
     text-decoration: none;
-    color: var(--color-accent);
+    color: var(--color-accent-strong);
   }
 
   .baseline {
@@ -144,20 +145,20 @@ const currentYear = new Date().getFullYear();
   }
 
   .hero__title {
-    font-size: clamp(1.9rem, 5vw, 2.9rem);
-    font-weight: 700;
+    font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+    font-weight: 500;
     margin-bottom: var(--space-lg);
   }
 
   .hero__subtitle {
-    font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
     color: var(--color-text-muted);
     max-width: 38rem;
   }
 
   /* Titres de section */
   .section-title {
-    font-size: 1.4rem;
+    font-size: clamp(1.5rem, 3vw, 1.8rem);
     margin-bottom: var(--space-lg);
   }
 
@@ -169,7 +170,7 @@ const currentYear = new Date().getFullYear();
   .apps__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-md);
+    gap: var(--space-lg);
     list-style: none;
     padding: 0;
     margin: 0;

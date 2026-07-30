@@ -86,8 +86,9 @@ const isLink = Tag === 'a';
 
   /* Interactions uniquement sur les cartes « live » (qui sont des liens) */
   a.card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
     border-color: var(--color-accent);
+    box-shadow: var(--shadow-lift);
     text-decoration: none;
   }
 
@@ -129,7 +130,7 @@ const isLink = Tag === 'a';
     letter-spacing: 0.04em;
     background: var(--color-accent-soft);
     border-color: transparent;
-    color: var(--color-accent);
+    color: var(--color-accent-strong);
   }
 
   .card__body {
@@ -137,8 +138,8 @@ const isLink = Tag === 'a';
   }
 
   .card__name {
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 550;
     margin-bottom: var(--space-2xs);
   }
 
@@ -161,7 +162,7 @@ const isLink = Tag === 'a';
     gap: var(--space-xs);
     font-size: 0.85rem;
     font-weight: 500;
-    color: var(--color-accent);
+    color: var(--color-accent-strong);
   }
 
   .card__arrow {
