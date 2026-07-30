@@ -1,11 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AppCard from '../components/AppCard.astro';
+import Logo from '../components/illustrations/Logo.astro';
+import HeroComposition from '../components/illustrations/HeroComposition.astro';
+import Medallion from '../components/illustrations/Medallion.astro';
+import Face from '../components/illustrations/Face.astro';
+import PictoFree from '../components/illustrations/PictoFree.astro';
+import PictoNoScore from '../components/illustrations/PictoNoScore.astro';
+import PictoOpenSource from '../components/illustrations/PictoOpenSource.astro';
 import { apps } from '../data/apps';
 
-const hasApps = apps.length > 0;
-const liveApps = apps.filter((app) => app.status === 'live');
-const noneLive = liveApps.length === 0;
 const currentYear = new Date().getFullYear();
 ---
 
@@ -13,91 +16,172 @@ const currentYear = new Date().getFullYear();
   <!-- 1. Header -->
   <header class="site-header">
     <div class="container site-header__inner">
-      <a href="/" class="logo" aria-label="MentalKit, accueil">MentalKit</a>
-      <p class="baseline">Des outils pour prendre soin de son mental</p>
+      <a href="/" class="logo" aria-label="MentalKit, accueil">
+        <Logo />
+        <span>MentalKit</span>
+      </a>
+      <p class="header-label">Outils libres · FR</p>
     </div>
   </header>
 
   <main id="contenu">
-    <!-- 2. Section héro -->
-    <section class="hero">
-      <div class="container hero__inner">
-        <h1 class="hero__title">
-          Des outils simples pour prendre soin de votre mental.
-        </h1>
-        <p class="hero__subtitle">
-          MentalKit rassemble de petits outils, chacun pensé pour un usage
-          précis. À utiliser librement, à votre rythme, quand vous en avez
-          besoin.
-        </p>
-      </div>
-    </section>
-
-    <!-- 3. Grille des apps -->
-    <section class="apps" aria-labelledby="apps-title">
+    <!-- 2. Hero -->
+    <section class="hero" aria-labelledby="hero-title">
       <div class="container">
-        <h2 id="apps-title" class="section-title">Les outils</h2>
-
-        {
-          hasApps ? (
-            <ul class="apps__grid" role="list">
-              {apps.map((app) => (
-                <li>
-                  <AppCard app={app} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="apps__empty">D'autres outils arrivent bientôt.</p>
-          )
-        }
-
-        {
-          hasApps && noneLive && (
-            <p class="apps__note">
-              Aucun outil n'est encore disponible — ils arrivent bientôt.
-            </p>
-          )
-        }
+        <div class="hero__grid">
+          <div class="hero__text">
+            <p class="eyebrow">LA BOÎTE À OUTILS DU RÉTABLISSEMENT</p>
+            <h1 id="hero-title" class="hero__title">
+              Le rétablissement n'est pas un chemin.<br />
+              <em class="hero__accent">C'est un outillage.</em>
+            </h1>
+          </div>
+          <div class="hero__illustration">
+            <HeroComposition />
+          </div>
+        </div>
+        <p class="hero__intro">
+          Des applications gratuites, libres et sans collecte, conçues par
+          des personnes directement concernées. Pas un laboratoire. Pas une
+          startup. Pas un abonnement.
+        </p>
       </div>
     </section>
 
-    <!-- 4. Section « À propos » -->
-    <section class="about" aria-labelledby="about-title">
-      <div class="container about__inner">
-        <h2 id="about-title" class="section-title">La démarche</h2>
-        <p>
-          MentalKit propose des outils simples et gratuits. L'idée est de rendre
-          accessibles quelques gestes de soin, sans complexité et sans pression.
-        </p>
-        <p>
-          Le respect de votre vie privée est au cœur du projet : <strong
-            >aucune donnée personnelle n'est collectée</strong
-          >, il n'y a <strong>aucun tracking</strong> et <strong
-            >aucun compte utilisateur</strong
-          > à créer. Vous ouvrez un outil, vous l'utilisez, c'est tout.
-        </p>
-        <p>
-          Quand un outil a besoin d'enregistrer quelque chose, il le fait <strong
-            >localement, sur votre appareil</strong
-          > — et il vous le dit. RétaPhilo, par exemple, garde tout en local et
-          chiffré : rien ne quitte votre téléphone.
-        </p>
+    <!-- 3. Index des outils -->
+    <section class="index" aria-labelledby="index-title">
+      <div class="container">
+        <div class="index__head">
+          <h2 id="index-title" class="label">L'INDEX DES OUTILS</h2>
+          <p class="label">QUATRE, POUR L'INSTANT</p>
+        </div>
+
+        <ul class="index__list" role="list">
+          {
+            apps.map((app) => {
+              const isLive = app.status === 'live';
+              const Tag = isLive && app.url ? 'a' : 'div';
+              return (
+                <li class="index__row">
+                  <Tag
+                    class="index__row-inner"
+                    {...isLive && app.url ? { href: app.url } : {}}
+                  >
+                    <Medallion
+                      slug={app.slug}
+                      accent={app.accent}
+                      soon={!isLive}
+                    />
+                    <div class="index__body">
+                      <h3 class="index__name">{app.name}</h3>
+                      <p class="index__desc">{app.description}</p>
+                    </div>
+                    <div class="index__meta">
+                      <p class="index__meta-text">{app.meta}</p>
+                      {isLive ? (
+                        <span class="index__cta">{app.cta} →</span>
+                      ) : (
+                        <span class="index__cta index__cta--soon">
+                          Bientôt
+                        </span>
+                      )}
+                    </div>
+                  </Tag>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Pourquoi ces outils existent -->
+    <section class="why" aria-labelledby="why-title">
+      <div class="container why__grid">
+        <div class="why__face">
+          <Face />
+        </div>
+        <div class="why__text">
+          <h2 id="why-title" class="label">POURQUOI CES OUTILS EXISTENT</h2>
+          <p class="why__quote">
+            J'ai construit ces outils parce que j'en avais besoin.
+          </p>
+          <p class="why__body">
+            Chacun répond à un moment précis où rien d'existant ne m'aidait.
+            Ils sont gratuits parce que le rétablissement ne devrait pas
+            dépendre d'un abonnement, et ouverts parce que vous avez le droit
+            de vérifier ce qui tourne sur votre téléphone.
+          </p>
+          <p class="why__signature">
+            Alexandre — développeur, référent accessibilité
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ce qui ne changera pas -->
+    <section class="promise" aria-labelledby="promise-title">
+      <div class="container">
+        <h2 id="promise-title" class="sr-only">Ce qui ne changera pas</h2>
+        <div class="promise__grid">
+          <div class="promise__item">
+            <PictoFree />
+            <h3 class="promise__title">Gratuit, sans condition</h3>
+            <p>
+              Pas de version premium, pas de fonctionnalité bloquée, pas de
+              mur d'inscription.
+            </p>
+          </div>
+          <div class="promise__item">
+            <PictoNoScore />
+            <h3 class="promise__title">Sans mesure de vous</h3>
+            <p>
+              Aucun score, aucune série à tenir. Un jour sans n'est jamais un
+              échec.
+            </p>
+          </div>
+          <div class="promise__item">
+            <PictoOpenSource />
+            <h3 class="promise__title">Code ouvert, vérifiable</h3>
+            <p>
+              Tout est public. Lisez-le, auditez-le, hébergez-le ailleurs si
+              vous préférez.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Avertissement + crise -->
+    <section class="warning" aria-labelledby="warning-title">
+      <div class="container warning__grid">
+        <div>
+          <h2 id="warning-title" class="warning__title">
+            Ces outils ne remplacent personne.
+          </h2>
+          <p>
+            Ni un thérapeute, ni un médecin, ni un proche. Ils sont là pour
+            les intervalles.
+          </p>
+        </div>
+        <div class="crisis">
+          <p class="label">EN CAS DE CRISE</p>
+          <a href="tel:3114" class="crisis__number">3114</a>
+          <p class="crisis__caption">Prévention du suicide. Gratuit, 24h/24.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- 5. Footer -->
+  <!-- 7. Footer -->
   <footer class="site-footer">
     <div class="container site-footer__inner">
-      <p class="site-footer__made">Fait avec soin.</p>
-      <nav class="site-footer__nav" aria-label="Liens du pied de page">
-        <a href="#" rel="external">Code source (GitHub)</a>
-      </nav>
       <p class="site-footer__legal">
-        Projet personnel, open source et non commercial. Non affilié à un
-        organisme de santé. © {currentYear} MentalKit.
+        Projet personnel, open source, non commercial. © {currentYear}
       </p>
+      <nav aria-label="Liens du pied de page">
+        <a href="#" rel="external">Code source ↗</a>
+      </nav>
     </div>
   </footer>
 </Layout>
@@ -105,137 +189,325 @@ const currentYear = new Date().getFullYear();
 <style>
   /* Header */
   .site-header {
-    padding-block: var(--space-lg);
-    border-bottom: 1px solid var(--color-border);
+    padding-block: 20px;
+    border-bottom: 1px solid var(--rule);
   }
 
   .site-header__inner {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs) var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-serif);
-    font-size: 1.4rem;
-    font-weight: 550;
-    letter-spacing: -0.01em;
-    color: var(--color-text);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .logo:hover {
     text-decoration: none;
-    color: var(--color-accent-strong);
+    color: var(--brique);
   }
 
-  .baseline {
-    font-size: 0.9rem;
-    color: var(--color-text-subtle);
-    margin: 0;
+  .header-label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
   }
 
-  /* Héro */
+  /* Hero */
   .hero {
-    padding-block: var(--space-3xl) var(--space-2xl);
+    padding-block: var(--space-section) 40px;
   }
 
-  .hero__inner {
-    max-width: 44rem;
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--brique);
+    margin-bottom: 14px;
   }
 
   .hero__title {
-    font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+    font-size: clamp(30px, 4.2vw, 43px);
     font-weight: 500;
-    margin-bottom: var(--space-lg);
+    line-height: 1.25;
   }
 
-  .hero__subtitle {
-    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
-    color: var(--color-text-muted);
-    max-width: 38rem;
+  .hero__accent {
+    font-style: italic;
+    color: var(--brique);
+    font-weight: 500;
   }
 
-  /* Titres de section */
-  .section-title {
-    font-size: clamp(1.5rem, 3vw, 1.8rem);
-    margin-bottom: var(--space-lg);
+  .hero__illustration {
+    justify-self: end;
   }
 
-  /* Grille des apps */
-  .apps {
-    padding-block: var(--space-xl);
+  .hero__intro {
+    max-width: 430px;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-top: 28px;
   }
 
-  .apps__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-lg);
+  @media (max-width: 720px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__illustration {
+      justify-self: start;
+      margin-top: 16px;
+    }
+  }
+
+  /* Index des outils */
+  .index {
+    padding-block: var(--space-section);
+  }
+
+  .index__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .index__list {
     list-style: none;
     padding: 0;
     margin: 0;
   }
 
-  .apps__empty {
-    padding: var(--space-2xl) var(--space-lg);
-    text-align: center;
-    font-size: 1.1rem;
-    color: var(--color-text-muted);
-    background: var(--color-surface);
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius);
+  .index__row {
+    border-bottom: 1px solid var(--rule);
   }
 
-  .apps__note {
-    margin-top: var(--space-lg);
-    font-size: 0.9rem;
-    color: var(--color-text-subtle);
+  .index__row-inner {
+    display: grid;
+    grid-template-columns: 62px 1fr 120px;
+    align-items: center;
+    gap: 16px;
+    padding-block: 26px;
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;
   }
 
-  /* À propos */
-  .about {
-    padding-block: var(--space-xl) var(--space-3xl);
+  a.index__row-inner:hover .index__name {
+    color: var(--brique);
   }
 
-  .about__inner {
-    max-width: 44rem;
+  a.index__row-inner:hover .index__cta {
+    text-decoration: underline;
   }
 
-  .about__inner p + p {
-    margin-top: var(--space-md);
+  .index__name {
+    font-family: var(--font-serif);
+    font-size: 23px;
+    font-weight: 500;
+    margin-bottom: 4px;
   }
 
-  .about strong {
-    color: var(--color-text);
+  .index__desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 46rem;
+  }
+
+  .index__meta {
+    text-align: right;
+  }
+
+  .index__meta-text {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+
+  .index__cta {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--brique);
+  }
+
+  .index__cta--soon {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  @media (max-width: 640px) {
+    .index__row-inner {
+      grid-template-columns: 48px 1fr;
+    }
+
+    .index__meta {
+      grid-column: 2;
+      text-align: left;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+  }
+
+  /* Pourquoi ces outils existent */
+  .why {
+    background: var(--band);
+    padding-block: 40px;
+    margin-top: var(--space-section);
+  }
+
+  .why .label {
+    color: var(--ink-3-on-band);
+  }
+
+  .why__grid {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .why__quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 24px;
+    color: var(--ink);
+    margin-block: 10px 14px;
+  }
+
+  .why__body {
+    max-width: 46rem;
+  }
+
+  .why__signature {
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--ink-3-on-band);
+  }
+
+  @media (max-width: 640px) {
+    .why__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Ce qui ne changera pas */
+  .promise {
+    padding-block: var(--space-section);
+  }
+
+  .promise__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .promise__item svg {
+    margin-bottom: 12px;
+  }
+
+  .promise__title {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 720px) {
+    .promise__grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+
+  /* Avertissement + crise */
+  .warning {
+    padding-block: var(--space-section);
+    border-top: 1px solid var(--rule);
+  }
+
+  .warning__grid {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .warning__title {
+    font-style: italic;
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .crisis {
+    border: 1px solid var(--brique);
+    padding: 20px;
+  }
+
+  .crisis__number {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 27px;
     font-weight: 600;
+    color: var(--brique);
+    margin-block: 6px 4px;
+  }
+
+  .crisis__caption {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 640px) {
+    .warning__grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* Footer */
   .site-footer {
-    padding-block: var(--space-xl);
-    border-top: 1px solid var(--color-border);
+    padding-block: 24px;
+    border-top: 1px solid var(--rule);
   }
 
   .site-footer__inner {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .site-footer__made {
-    font-weight: 500;
-    color: var(--color-text);
-    margin: 0;
-  }
-
-  .site-footer__nav a {
-    font-size: 0.925rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .site-footer__legal {
-    font-size: 0.825rem;
-    color: var(--color-text-subtle);
-    margin: 0;
-    max-width: 40rem;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  .site-footer nav a {
+    font-size: 12.5px;
   }
 </style>

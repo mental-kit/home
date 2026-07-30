@@ -1,72 +1,125 @@
 /* ---------------------------------------------------------------------------
-   Design tokens
-   Direction : chaleureuse, claire d'abord.
-   Fond crème, cartes blanches flottantes, accent terracotta doux.
-   Titres en serif (Fraunces), corps en sans-serif (DM Sans).
-   Dark mode = dérivé secondaire via prefers-color-scheme.
+   Direction : Éditorial illustré.
+   Index de revue — filets horizontaux, petites capitales, grande serif —
+   réchauffé par des illustrations au trait et cinq accents chauds.
+   Voir CLAUDE.md pour la direction artistique complète.
 --------------------------------------------------------------------------- */
 
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-500italic.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
-  /* Fonds & surfaces (mode clair) */
-  --color-bg: #faf7f2; /* crème */
-  --color-surface: #ffffff; /* cartes blanches */
-  --color-border: #ece5db; /* liseré chaud discret */
+  /* Encre */
+  --ink: #211f1c;
+  --ink-2: #57544c;
+  --ink-3: #8f8c82;
 
-  /* Textes — vérifiés AA sur fond crème/blanc */
-  --color-text: #2b2620; /* brun-noir chaud */
-  --color-text-muted: #5c5449; /* AA sur crème (≈ 7:1) */
-  --color-text-subtle: #857b6d; /* AA sur crème pour texte normal */
+  /* Papier */
+  --paper: #fdfbf6;
+  --band: #f0e4ce;
 
-  /* Accent terracotta doux */
-  --color-accent: #c05f3c;
-  --color-accent-strong: #a94e2f; /* pour texte sur fond clair, contraste renforcé */
-  --color-accent-soft: #f6e9e2; /* pastille douce */
+  /* Cinq accents */
+  --brique: #a8452f;
+  --ocre: #d9a03c;
+  --foret: #3f6b4a;
+  --prune: #6e4a63;
+  --ciel: #5b7fa3;
+
+  /* Fonds de médaillons */
+  --med-foret: #e6efe8;
+  --med-prune: #efe7ed;
+  --med-brique: #f6e5e1;
+  --med-ocre: #f7eedc;
+  --med-neutral: #e8e5dd;
+
+  --rule: rgba(33, 31, 28, 0.12);
+
+  /* --ink-3 échoue l'AA sur --band (2.67:1) — variante dédiée pour ce fond */
+  --ink-3-on-band: #6b6559;
 
   /* Typographie */
-  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     Helvetica, Arial, sans-serif;
 
-  /* Rythme d'espacement */
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
-  --space-3xl: 6rem;
+  /* Espacement */
+  --pad-h: 36px;
+  --space-section: 44px;
+}
 
-  /* Divers */
-  --radius: 20px;
-  --radius-sm: 12px;
-  --max-width: 68rem;
-  --shadow-soft: 0 2px 12px rgba(43, 38, 32, 0.06),
-    0 1px 3px rgba(43, 38, 32, 0.04);
-  --shadow-lift: 0 12px 32px rgba(43, 38, 32, 0.1),
-    0 2px 6px rgba(43, 38, 32, 0.06);
+@media (max-width: 640px) {
+  :root {
+    --pad-h: 20px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Inversion des fonds : crème -> gris très foncé chaud, carte -> gris foncé */
-    --color-bg: #1a1815;
-    --color-surface: #242019;
-    --color-border: #37312a;
+    --paper: #1b1a17;
+    --band: #2a2621;
+    --ink: #f0ede6;
+    --ink-2: #b5b1a7;
+    --ink-3: #7d7a72;
+    --rule: rgba(240, 237, 230, 0.12);
 
-    --color-text: #f0ebe3;
-    --color-text-muted: #c2b9ac;
-    --color-text-subtle: #948b7d;
+    --brique: #d4694f;
+    --ocre: #e5b45c;
+    --foret: #6a9b74;
+    --prune: #9c7391;
+    --ciel: #7fa3c4;
 
-    /* Accent adouci pour le fond sombre */
-    --color-accent: #e08a68;
-    --color-accent-strong: #e8987a;
-    --color-accent-soft: #33261f;
+    --med-foret: #24302a;
+    --med-prune: #2c2530;
+    --med-brique: #332420;
+    --med-ocre: #33291a;
+    --med-neutral: #2c2a26;
 
-    --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.35),
-      0 1px 3px rgba(0, 0, 0, 0.25);
-    --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.45),
-      0 2px 6px rgba(0, 0, 0, 0.3);
+    --ink-3-on-band: #a6a196;
   }
 }
 
@@ -93,13 +146,18 @@ html {
   html {
     scroll-behavior: auto;
   }
+
+  * {
+    transition: none !important;
+  }
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.7;
+  background-color: var(--paper);
+  color: var(--ink-2);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -108,18 +166,17 @@ h1,
 h2,
 h3 {
   font-family: var(--font-serif);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  font-weight: 550;
-  color: var(--color-text);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 p {
-  color: var(--color-text-muted);
+  color: var(--ink-2);
 }
 
 a {
-  color: var(--color-accent-strong);
+  color: var(--brique);
   text-decoration: none;
 }
 
@@ -134,38 +191,56 @@ svg {
 }
 
 /* ---------------------------------------------------------------------------
-   Utilitaires de mise en page
+   Utilitaires
 --------------------------------------------------------------------------- */
 
 .container {
   width: 100%;
-  max-width: var(--max-width);
+  max-width: 68rem;
   margin-inline: auto;
-  padding-inline: var(--space-lg);
+  padding-inline: var(--pad-h);
 }
 
-/* Focus visible cohérent pour la navigation clavier */
+.label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--ink-3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--brique);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
-/* Lien d'évitement pour l'accessibilité */
 .skip-link {
   position: absolute;
-  left: var(--space-md);
+  left: var(--space-md, 1rem);
   top: -100%;
   z-index: 100;
-  padding: var(--space-xs) var(--space-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
+  padding: 0.5em 1em;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ink);
   transition: top 0.15s ease;
 }
 
 .skip-link:focus {
-  top: var(--space-md);
+  top: 1rem;
   text-decoration: none;
 }
