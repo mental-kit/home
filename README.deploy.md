@@ -4,7 +4,8 @@ Le portail est un site **Astro statique**. La stack `docker-compose.yml` lance
 deux conteneurs :
 
 - **`mentalkit-home`** — build Astro + service statique par Caddy (HTTP interne)
-- **`cloudflared`** — un tunnel Cloudflare **dédié** à ce site
+- **`cloudflared`** — un tunnel Cloudflare **dédié** à ce site, en mode
+  *locally-managed* (piloté par `cloudflared/config.yml`, pas par un token)
 
 Le TLS et le domaine `mentalkit.fr` sont gérés par Cloudflare. Aucun port n'est
 ouvert sur la box ni publié sur l'hôte : cloudflared joint le site par son nom
@@ -16,35 +17,49 @@ Internet ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──HTT
 ```
 
 > Ce tunnel est **distinct** de ton tunnel `my-journal` existant : chaque projet
-> gère le sien, avec son propre token. Rien à modifier côté `my-journal`.
+> gère le sien. Rien à modifier côté `my-journal`.
 
 ## Mise en place
 
-### 1. Créer le tunnel dédié
+Le tunnel est **locally-managed** : son routage est décrit dans
+`cloudflared/config.yml` (versionné), et son identité vit dans un fichier de
+credentials `cloudflared/<uuid>.json` (git-ignoré, présent seulement sur le
+serveur). Pas de token.
 
-Cloudflare **Zero Trust → Networks → Tunnels → Create a tunnel**, type
-*Cloudflared*. Nommer p. ex. `mentalkit`, puis **copier son token**.
+### 1. Créer le tunnel (une seule fois)
 
-### 2. Renseigner le token
+Depuis une machine où `cloudflared` est authentifié (`cloudflared tunnel login`) :
 
 ```bash
-cp .env.example .env
-nano .env        # coller  TUNNEL_TOKEN=...
+cloudflared tunnel create mentalkit
 ```
 
-`.env` est git-ignoré — le token n'est jamais versionné.
+Cela affiche l'**UUID** du tunnel et écrit `<uuid>.json` (par défaut sous
+`~/.cloudflared/`). L'UUID actuel est déjà inscrit dans `cloudflared/config.yml`.
+
+### 2. Déposer les credentials sur le serveur
+
+Copier `<uuid>.json` dans le dossier `cloudflared/` de la stack, à côté de
+`config.yml` :
+
+```
+cloudflared/
+├── config.yml                                      # versionné
+└── d0e69aef-3609-4509-809e-139e2abcc6c0.json       # git-ignoré (secret)
+```
+
+Le compose le monte en lecture seule sur `/etc/cloudflared`.
 
 ### 3. Router le domaine
 
-Dans le tunnel → **Public Hostnames**, ajouter :
+```bash
+cloudflared tunnel route dns mentalkit mentalkit.fr
+cloudflared tunnel route dns mentalkit www.mentalkit.fr
+```
 
-| Public hostname   | Service                     |
-|-------------------|-----------------------------|
-| `mentalkit.fr`    | `HTTP` `mentalkit-home:80`  |
-| `www.mentalkit.fr` (option) | `HTTP` `mentalkit-home:80` |
-
-Le service pointe sur le **nom du conteneur** (les deux sont sur le même réseau
-de la stack). Le DNS est créé automatiquement par Cloudflare.
+Cela crée les CNAME côté Cloudflare. L'`ingress` de `config.yml` renvoie ces
+deux hôtes vers `mentalkit-home:80` (nom du conteneur, même réseau), et tout le
+reste vers un `404`.
 
 ### 4. Lancer
 
@@ -67,15 +82,17 @@ docker compose up -d --build
 | `Dockerfile`         | Multi-stage : build Astro (Node 22) → image Caddy HTTP    |
 | `Caddyfile`          | Sert `/srv` en HTTP :80, en-têtes de sécurité, cache      |
 | `docker-compose.yml` | Services `mentalkit-home` + `cloudflared`, réseau `web`   |
-| `.env` (non versionné) | `TUNNEL_TOKEN` du tunnel dédié                          |
+| `cloudflared/config.yml` | Routage du tunnel (`ingress`), versionné             |
+| `cloudflared/<uuid>.json` (non versionné) | Credentials du tunnel — secret |
 
 ## Dépannage
 
 - **502 côté Cloudflare** → le service doit être `mentalkit-home:80` (nom du
   conteneur, pas `localhost`). Vérifier que les deux conteneurs tournent :
   `docker compose ps`.
-- **cloudflared ne se connecte pas** → token vide ou invalide.
-  `docker compose config | grep -i tunnel_token` doit montrer une valeur ;
-  sinon vérifier `.env`.
+- **cloudflared ne se connecte pas** → credentials absents ou UUID divergent.
+  Le fichier `cloudflared/<uuid>.json` doit exister et son nom correspondre au
+  `tunnel:` de `config.yml`. `docker compose logs cloudflared` précise l'erreur
+  (ex. « Couldn't read credentials file »).
 - **Tester le rendu du site seul** →
   `docker run --rm -p 8080:80 mentalkit-home:latest` puis ouvrir `localhost:8080`.

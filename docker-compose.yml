@@ -6,13 +6,15 @@
 # de conteneur sur le réseau interne de la stack.
 #
 # ── Mise en place ────────────────────────────────────────────────────────────
-#  1. Créer un tunnel dédié dans Cloudflare Zero Trust → Networks → Tunnels,
-#     type « Cloudflared ». Copier son token.
-#  2. cp .env.example .env  puis y coller  TUNNEL_TOKEN=...
-#  3. Dans le tunnel (dashboard) → Public Hostnames, ajouter :
-#         mentalkit.fr        →  HTTP  →  mentalkit-home:80
-#         www.mentalkit.fr    →  HTTP  →  mentalkit-home:80   (option)
+#  1. Créer un tunnel locally-managed :  cloudflared tunnel create mentalkit
+#     → génère l'UUID et le fichier de credentials <uuid>.json.
+#  2. Déposer <uuid>.json dans ./cloudflared/ sur le serveur (git-ignoré).
+#     Le routage est décrit dans ./cloudflared/config.yml (ingress).
+#  3. Créer les DNS :  cloudflared tunnel route dns mentalkit mentalkit.fr
+#                      cloudflared tunnel route dns mentalkit www.mentalkit.fr
 #  4. docker compose up -d --build
+#
+# Voir README.deploy.md pour le détail.
 #
 # Mise à jour : git pull && docker compose up -d --build
 # Logs :        docker compose logs -f
@@ -33,9 +35,11 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: mentalkit-cloudflared
     restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    # Tunnel locally-managed : piloté par config.yml + credentials .json montés
+    # en lecture seule (voir ./cloudflared/). Pas de token — le .json suffit.
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
     depends_on:
       - mentalkit-home
     networks:
