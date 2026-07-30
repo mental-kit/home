@@ -1,29 +1,18 @@
-# Caddyfile — sert le portail MentalKit et gère le TLS (Let's Encrypt).
-# Le domaine est figé ici ; seul l'e-mail ACME est injecté par variable
-# d'environnement (voir docker-compose.yml). Caddy obtient et renouvelle
-# le certificat seul.
-{
-	email {$ACME_EMAIL}
-}
+# Caddyfile — sert le portail MentalKit en HTTP interne.
+# Le TLS et le domaine mentalkit.fr sont gérés par Cloudflare (tunnel
+# cloudflared) en amont ; ce conteneur n'écoute qu'en HTTP sur le réseau Docker.
 
-# www → apex (301), pour ne pas servir le contenu en double.
-www.mentalkit.fr {
-	redir https://mentalkit.fr{uri} permanent
-}
-
-mentalkit.fr {
+:80 {
 	root * /srv
 	encode zstd gzip
 
-	# Fichiers statiques. Le portail est mono-page : tout chemin inexistant
-	# retombe sur l'index plutôt que sur une 404 nue.
+	# Le portail est mono-page : tout chemin inexistant retombe sur l'index.
 	try_files {path} {path}/ {path}.html /index.html
 	file_server
 
 	# En-têtes de sécurité (projet santé mentale : rien ne fuite vers un tiers,
-	# pas de framing, pas de sniffing MIME).
+	# pas de framing, pas de sniffing MIME). HSTS est posé par Cloudflare, pas ici.
 	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "no-referrer"
@@ -31,7 +20,7 @@ mentalkit.fr {
 		-Server
 	}
 
-	# Cache long sur les assets fingerprintés d'Astro (_astro/*),
+	# Cache long sur les assets fingerprintés d'Astro (_astro/*) et les polices,
 	# court sur le HTML pour que les mises à jour se propagent vite.
 	@immutable path /_astro/* /fonts/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"

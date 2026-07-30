@@ -1,12 +1,16 @@
 # Déploiement du portail MentalKit sur Unraid via Docker.
 #
-# Caddy build le site (multi-stage) puis le sert en HTTPS, avec certificat
-# Let's Encrypt obtenu et renouvelé automatiquement.
+# Le TLS et le domaine mentalkit.fr sont gérés par Cloudflare via un tunnel
+# cloudflared. Ce conteneur ne fait que servir le site en HTTP sur le réseau
+# Docker interne — aucun port n'est publié sur l'hôte.
 #
-# Prérequis :
-#   1. mentalkit.fr (et www) pointent vers l'IP publique de ton Unraid (A/AAAA).
-#   2. Les ports 80 et 443 sont routés vers Unraid (port forwarding box → Unraid).
-#   3. Copier .env.example en .env et renseigner ACME_EMAIL.
+# Routage : dans le dashboard Cloudflare Zero Trust, ajouter au tunnel une
+# public hostname :
+#     mentalkit.fr        →  Service  HTTP  →  mentalkit-home:80
+# (et si voulu www.mentalkit.fr → même service).
+#
+# Prérequis : cloudflared et ce service doivent partager le réseau Docker
+# ci-dessous. Adapter le nom si ton cloudflared est déjà sur un autre réseau.
 #
 # Lancement :   docker compose up -d --build
 # Mise à jour : git pull && docker compose up -d --build
@@ -20,20 +24,15 @@ services:
     image: mentalkit-home:latest
     container_name: mentalkit-home
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"   # HTTP/3 (QUIC)
-    environment:
-      # Domaines servis (mentalkit.fr + redirection www) sont figés dans le
-      # Caddyfile. Ici on ne passe que l'e-mail ACME (Let's Encrypt).
-      ACME_EMAIL: "${ACME_EMAIL}"
-    volumes:
-      # Persistance des certificats et de l'état ACME (ne PAS perdre entre
-      # redéploiements, sinon rate-limit Let's Encrypt).
-      - caddy_data:/data
-      - caddy_config:/config
+    # Pas de `ports:` — cloudflared joint le conteneur par son nom sur le
+    # réseau partagé (http://mentalkit-home:80).
+    networks:
+      - cloudflared
 
-volumes:
-  caddy_data:
-  caddy_config:
+networks:
+  cloudflared:
+    external: true
+    # Le réseau doit déjà exister et héberger le conteneur cloudflared.
+    # Le créer si besoin :  docker network create cloudflared
+    # puis y attacher cloudflared :  docker network connect cloudflared <cloudflared>
+    name: cloudflared

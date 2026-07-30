@@ -12,9 +12,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# ─── Étape 2 : image finale, Caddy sert le statique + TLS ────────────────────
+# ─── Étape 2 : image finale, Caddy sert le statique en HTTP interne ──────────
+# Le TLS est géré par Cloudflare (tunnel cloudflared) en amont.
 FROM caddy:2-alpine AS runtime
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
 
-EXPOSE 80 443
+EXPOSE 80

@@ -1,38 +1,58 @@
-# Déploiement — portail MentalKit sur Unraid (Docker)
+# Déploiement — portail MentalKit sur Unraid (Docker + Cloudflare Tunnel)
 
 Le portail est un site **Astro statique**. L'image Docker le build puis le sert
-avec **Caddy**, qui gère aussi le TLS via Let's Encrypt (obtention +
-renouvellement automatiques). Un seul conteneur, aucun reverse proxy à côté.
+avec **Caddy en HTTP interne**. Le TLS et le domaine `mentalkit.fr` sont gérés
+par **Cloudflare** via un tunnel `cloudflared` — aucun port n'est ouvert sur la
+box, aucun certificat à gérer côté conteneur.
+
+```
+Internet ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──HTTP──> mentalkit-home:80
+```
 
 ## Prérequis
 
-1. **DNS** — `mentalkit.fr` (et `www.mentalkit.fr`) pointent vers l'IP publique
-   de ta connexion (enregistrements `A`, et `AAAA` si IPv6).
-2. **Ports** — les ports **80** et **443** (TCP, + 443/UDP pour HTTP/3) sont
-   redirigés depuis ta box/routeur vers l'IP de l'Unraid. Le 80 est requis pour
-   le challenge ACME HTTP-01.
-3. **Docker + Compose** sur Unraid (plugin *Docker Compose Manager*, ou le
-   binaire `docker compose`).
+1. Un tunnel Cloudflare (`cloudflared`) déjà en route sur l'Unraid, piloté
+   depuis le dashboard **Zero Trust** (token).
+2. `cloudflared` et le conteneur du site partagent un **réseau Docker** commun
+   (ici nommé `cloudflared`).
 
 ## Mise en place
 
-```bash
-# sur l'Unraid, dans le dossier du projet
-cp .env.example .env
-nano .env                 # renseigner ACME_EMAIL
+### 1. Réseau Docker partagé
 
+Si le réseau n'existe pas encore, le créer et y attacher `cloudflared` :
+
+```bash
+docker network create cloudflared
+docker network connect cloudflared <nom-du-conteneur-cloudflared>
+```
+
+(Si ton `cloudflared` est déjà sur un réseau nommé, remplace `cloudflared` par
+ce nom dans `docker-compose.yml`.)
+
+### 2. Lancer le site
+
+```bash
+git pull
 docker compose up -d --build
 ```
 
-Au premier lancement, Caddy demande le certificat à Let's Encrypt (quelques
-secondes). Suivre :
+Le conteneur `mentalkit-home` écoute en HTTP sur le port 80 du réseau interne
+(rien n'est exposé sur l'hôte).
 
-```bash
-docker compose logs -f
-```
+### 3. Router le domaine dans Cloudflare
 
-Le site est alors accessible sur https://mentalkit.fr (le `www` redirige en 301
-vers l'apex, le HTTP redirige en HTTPS).
+Dashboard **Zero Trust → Networks → Tunnels → (ton tunnel) → Public Hostnames**,
+ajouter :
+
+| Public hostname   | Service            |
+|-------------------|--------------------|
+| `mentalkit.fr`    | `HTTP` `mentalkit-home:80` |
+| `www.mentalkit.fr` (option) | `HTTP` `mentalkit-home:80` |
+
+Le DNS (`CNAME` vers le tunnel) est créé automatiquement par Cloudflare. Laisser
+le **TLS de Cloudflare** actif (Full est suffisant, l'origine est en HTTP dans
+le réseau privé du tunnel).
 
 ## Mettre à jour le site
 
@@ -41,30 +61,21 @@ git pull
 docker compose up -d --build
 ```
 
-Le `--build` reconstruit l'image (rebuild Astro). Les certificats sont conservés
-dans le volume `caddy_data` — aucune redemande à Let's Encrypt.
-
 ## Fichiers
 
-| Fichier              | Rôle                                                        |
-|----------------------|-------------------------------------------------------------|
-| `Dockerfile`         | Multi-stage : build Astro (Node 22) → image Caddy servante  |
-| `Caddyfile`          | Domaines, TLS, en-têtes de sécurité, cache                  |
-| `docker-compose.yml` | Service, ports, volumes de persistance des certificats      |
-| `.env` (non versionné) | `ACME_EMAIL` pour Let's Encrypt                           |
+| Fichier              | Rôle                                                     |
+|----------------------|----------------------------------------------------------|
+| `Dockerfile`         | Multi-stage : build Astro (Node 22) → image Caddy HTTP    |
+| `Caddyfile`          | Sert `/srv` en HTTP :80, en-têtes de sécurité, cache      |
+| `docker-compose.yml` | Service + rattachement au réseau `cloudflared` (external) |
 
 ## Dépannage
 
-- **Le certificat n'est pas émis** → vérifier que le DNS est propagé
-  (`dig mentalkit.fr`) et que le port 80 arrive bien jusqu'au conteneur.
-- **Rate limit Let's Encrypt** → ne pas supprimer le volume `caddy_data` entre
-  deux essais ; il mémorise les certificats déjà obtenus.
-- **Tester sans TLS en local** → servir avec un Caddyfile minimal `:80 { root *
-  /srv ; file_server }`, sans toucher au port 443.
-
-## Note Unraid
-
-Si tu déploies via l'onglet *Docker* d'Unraid plutôt que Compose, mappe les
-ports 80/443, ajoute la variable d'env `ACME_EMAIL`, et deux chemins persistants
-vers `/data` et `/config` du conteneur (équivalents des volumes `caddy_data` /
-`caddy_config`).
+- **502 côté Cloudflare** → vérifier que le service pointe bien sur
+  `mentalkit-home:80` et que les deux conteneurs sont sur le **même réseau**
+  (`docker network inspect cloudflared`).
+- **Le nom `mentalkit-home` n'est pas résolu** → cloudflared n'est pas sur le
+  réseau `cloudflared` ; le rattacher (`docker network connect`).
+- **Tester le rendu en local** →
+  `docker compose up -d --build` puis, en publiant temporairement un port :
+  `docker run --rm -p 8080:80 mentalkit-home:latest` et ouvrir `localhost:8080`.
