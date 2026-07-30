@@ -1,16 +1,17 @@
 # Déploiement du portail MentalKit sur Unraid via Docker.
 #
 # Le TLS et le domaine mentalkit.fr sont gérés par Cloudflare via un tunnel
-# cloudflared. Ce conteneur ne fait que servir le site en HTTP sur le réseau
-# Docker interne — aucun port n'est publié sur l'hôte.
+# cloudflared. Ce conteneur sert le site en HTTP.
+#
+# Ton cloudflared tourne en network_mode: host — il ne peut donc PAS joindre un
+# conteneur par son nom. On publie donc le site sur 127.0.0.1:8787 (loopback de
+# l'hôte uniquement, jamais exposé au réseau), et cloudflared le joint via
+# http://localhost:8787.
 #
 # Routage : dans le dashboard Cloudflare Zero Trust, ajouter au tunnel une
 # public hostname :
-#     mentalkit.fr        →  Service  HTTP  →  mentalkit-home:80
+#     mentalkit.fr        →  Service  HTTP  →  localhost:8787
 # (et si voulu www.mentalkit.fr → même service).
-#
-# Prérequis : cloudflared et ce service doivent partager le réseau Docker
-# ci-dessous. Adapter le nom si ton cloudflared est déjà sur un autre réseau.
 #
 # Lancement :   docker compose up -d --build
 # Mise à jour : git pull && docker compose up -d --build
@@ -24,15 +25,7 @@ services:
     image: mentalkit-home:latest
     container_name: mentalkit-home
     restart: unless-stopped
-    # Pas de `ports:` — cloudflared joint le conteneur par son nom sur le
-    # réseau partagé (http://mentalkit-home:80).
-    networks:
-      - cloudflared
-
-networks:
-  cloudflared:
-    external: true
-    # Le réseau doit déjà exister et héberger le conteneur cloudflared.
-    # Le créer si besoin :  docker network create cloudflared
-    # puis y attacher cloudflared :  docker network connect cloudflared <cloudflared>
-    name: cloudflared
+    ports:
+      # Lié au loopback de l'hôte : joignable seulement depuis l'Unraid
+      # (donc par cloudflared en mode host), pas depuis le réseau local.
+      - "127.0.0.1:8787:80"
