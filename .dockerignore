@@ -7,6 +7,7 @@ dist
 .gitignore
 .env
 .env.*
+!.env.example
 .DS_Store
 .idea
 npm-debug.log*
