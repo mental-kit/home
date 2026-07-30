@@ -189,7 +189,7 @@ Reprendre ces textes tels quels — ils sont travaillés.
 - Label : `POURQUOI CES OUTILS EXISTENT`
 - Citation : `J'ai construit ces outils parce que j'en avais besoin.`
 - Paragraphe : `Chacun répond à un moment précis où rien d'existant ne m'aidait. Ils sont gratuits parce que le rétablissement ne devrait pas dépendre d'un abonnement, et ouverts parce que vous avez le droit de vérifier ce qui tourne sur votre téléphone.`
-- Signature : `Alexandre — développeur, référent accessibilité`
+- Signature : `Alexandre — développeur`
 
 ### Ce qui ne changera pas
 - **Gratuit, sans condition** — `Pas de version premium, pas de fonctionnalité bloquée, pas de mur d'inscription.`
@@ -300,7 +300,7 @@ Les fonds de médaillons doivent être re-dérivés en versions sombres (teintes
 - Pas de gamification (streaks, badges, scores, séries)
 - Pas d'analytics, pas de cookies, pas de bannière de consentement
 - Pas de requête vers un CDN tiers (polices auto-hébergées)
-- Pas de lien vers un profil personnel ni vers les pages d'intervention de l'auteur — la signature « Alexandre — développeur, référent accessibilité » suffit
+- Pas de lien vers un profil personnel ni vers les pages d'intervention de l'auteur — la signature « Alexandre — développeur » suffit
 - Pas de dépendance inutile
 
 ---
