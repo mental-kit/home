@@ -28,8 +28,8 @@ export const apps: App[] = [
     url: 'https://briseglace.mentalkit.fr',
   },
   {
-    slug: 'wikiperche',
-    name: 'WikiPerché',
+    slug: 'wiki',
+    name: 'wiki',
     description:
       "234 podcasts, vidéos, articles et applis, triés par des personnes concernées. Filtres par trouble, parcours guidé, numéros d'urgence contextuels.",
     meta: 'Bibliothèque · web',
