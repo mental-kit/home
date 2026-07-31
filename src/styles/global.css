@@ -49,7 +49,7 @@
   /* Encre */
   --ink: #211f1c;
   --ink-2: #57544c;
-  --ink-3: #8f8c82;
+  --ink-3: #6b6559;
 
   /* Papier */
   --paper: #fdfbf6;
@@ -70,9 +70,6 @@
   --med-neutral: #e8e5dd;
 
   --rule: rgba(33, 31, 28, 0.12);
-
-  /* --ink-3 échoue l'AA sur --band (2.67:1) — variante dédiée pour ce fond */
-  --ink-3-on-band: #6b6559;
 
   /* Typographie */
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -96,7 +93,7 @@
     --band: #2a2621;
     --ink: #f0ede6;
     --ink-2: #b5b1a7;
-    --ink-3: #7d7a72;
+    --ink-3: #a6a196;
     --rule: rgba(240, 237, 230, 0.12);
 
     --brique: #d4694f;
@@ -110,8 +107,6 @@
     --med-brique: #332420;
     --med-ocre: #33291a;
     --med-neutral: #2c2a26;
-
-    --ink-3-on-band: #a6a196;
   }
 }
 
