@@ -1,11 +1,18 @@
 # Configuration du tunnel Cloudflare « mentalkit » (locally-managed).
 #
-# Ce tunnel est piloté par ce fichier + le .json de credentials, pas par un
-# token depuis le dashboard. Le .json (d0e69aef-…​.json) vit à côté de ce
-# fichier sur le serveur et est git-ignoré (voir .gitignore) : lui seul est un
-# secret. L'UUID ci-dessous n'est pas sensible.
+# Tunnel MUTUALISÉ : ce seul tunnel route TOUS les sous-domaines de
+# l'écosystème (mentalkit.fr + wiki.mentalkit.fr + à venir) vers le conteneur
+# du site correspondant, via l'ingress ci-dessous. Il est piloté par la stack
+# d'infra `docker-compose.infra.yml` (et non par le compose du site).
 #
-# Monté dans le conteneur cloudflared en lecture seule sur /etc/cloudflared.
+# Piloté par ce fichier + le .json de credentials, pas par un token depuis le
+# dashboard. Le .json (d0e69aef-…​.json) vit à côté de ce fichier sur le serveur
+# et est git-ignoré (voir .gitignore) : lui seul est un secret. L'UUID ci-dessous
+# n'est pas sensible.
+#
+# Chaque `service:` cible un conteneur par son nom sur le réseau Docker externe
+# partagé `mentalkit`. Monté dans le conteneur cloudflared en lecture seule sur
+# /etc/cloudflared.
 
 tunnel: d0e69aef-3609-4509-809e-139e2abcc6c0
 credentials-file: /etc/cloudflared/d0e69aef-3609-4509-809e-139e2abcc6c0.json
@@ -13,9 +20,14 @@ credentials-file: /etc/cloudflared/d0e69aef-3609-4509-809e-139e2abcc6c0.json
 no-autoupdate: true
 
 ingress:
+  # ── Portail ──────────────────────────────────────────────────────────────
   - hostname: mentalkit.fr
     service: http://mentalkit-home:80
   - hostname: www.mentalkit.fr
     service: http://mentalkit-home:80
+  # ── WikiPerché (annuaire/) ───────────────────────────────────────────────
+  - hostname: wiki.mentalkit.fr
+    service: http://wikiperche:80
+  # ── (à venir : briseglace, retaphilo, nutriguide → un service par ligne) ──
   # Catch-all obligatoire : toute requête non routée ci-dessus reçoit un 404.
   - service: http_status:404

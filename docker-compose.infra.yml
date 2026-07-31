@@ -1,0 +1,41 @@
+# Infra partagée de l'écosystème MentalKit — le tunnel Cloudflare MUTUALISÉ.
+#
+# UN seul conteneur cloudflared, UN seul tunnel (locally-managed), qui route
+# TOUS les sous-domaines vers leur conteneur respectif via l'ingress de
+# `cloudflared/config.yml`. Chaque site (mentalkit-home, wikiperche, …) est une
+# stack séparée qui rejoint le même réseau Docker externe `mentalkit`.
+#
+# Pourquoi séparé du site : le tunnel a un cycle de vie propre (il survit au
+# redéploiement de n'importe quel site) et sert tout l'écosystème, pas seulement
+# le portail. On le pilote donc à part.
+#
+# ── Prérequis (une seule fois) ───────────────────────────────────────────────
+#   docker network create mentalkit
+#   cloudflared tunnel create mentalkit          # → UUID + <uuid>.json
+#   # déposer cloudflared/<uuid>.json (git-ignoré) et renseigner config.yml
+#   cloudflared tunnel route dns mentalkit mentalkit.fr
+#   cloudflared tunnel route dns mentalkit www.mentalkit.fr
+#   cloudflared tunnel route dns mentalkit wiki.mentalkit.fr
+#
+# ── Lancer (après les sites) ─────────────────────────────────────────────────
+#   docker compose -f docker-compose.infra.yml up -d
+# Logs : docker compose -f docker-compose.infra.yml logs -f
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: mentalkit-cloudflared
+    restart: unless-stopped
+    # Tunnel locally-managed : piloté par config.yml + credentials .json montés
+    # en lecture seule (voir ./cloudflared/). Pas de token — le .json suffit.
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
+    networks:
+      - mentalkit
+
+networks:
+  # Même réseau externe que les sites : cloudflared les joint par leur nom de
+  # conteneur (mentalkit-home:80, wikiperche:80, …).
+  mentalkit:
+    external: true

@@ -1,23 +1,20 @@
 # Déploiement du portail MentalKit sur Unraid via Docker.
 #
-# Stack autonome : le site (Caddy, statique) + son propre tunnel cloudflared.
-# Le TLS et le domaine mentalkit.fr sont gérés par Cloudflare. Aucun port n'est
-# ouvert sur la box ni publié sur l'hôte : cloudflared joint le site par son nom
-# de conteneur sur le réseau interne de la stack.
+# Cette stack ne contient QUE le site (Caddy, statique). Le tunnel Cloudflare
+# est mutualisé pour tout l'écosystème et vit dans une stack d'infra séparée :
+# `docker-compose.infra.yml` (un seul cloudflared route mentalkit.fr + tous les
+# sous-domaines). Voir README.deploy.md.
 #
-# ── Mise en place ────────────────────────────────────────────────────────────
-#  1. Créer un tunnel locally-managed :  cloudflared tunnel create mentalkit
-#     → génère l'UUID et le fichier de credentials <uuid>.json.
-#  2. Déposer <uuid>.json dans ./cloudflared/ sur le serveur (git-ignoré).
-#     Le routage est décrit dans ./cloudflared/config.yml (ingress).
-#  3. Créer les DNS :  cloudflared tunnel route dns mentalkit mentalkit.fr
-#                      cloudflared tunnel route dns mentalkit www.mentalkit.fr
-#  4. docker compose up -d --build
+# Le site et le tunnel se rejoignent par le réseau Docker EXTERNE `mentalkit`,
+# partagé entre toutes les stacks. Le site n'ouvre aucun port : cloudflared le
+# joint par son nom de conteneur (mentalkit-home) sur ce réseau.
 #
-# Voir README.deploy.md pour le détail.
+# ── Prérequis (une seule fois) ───────────────────────────────────────────────
+#   docker network create mentalkit
 #
-# Mise à jour : git pull && docker compose up -d --build
-# Logs :        docker compose logs -f
+# ── Démarrer / mettre à jour ─────────────────────────────────────────────────
+#   git pull && docker compose up -d --build
+# Logs : docker compose logs -f
 
 services:
   mentalkit-home:
@@ -27,24 +24,12 @@ services:
     image: mentalkit-home:latest
     container_name: mentalkit-home
     restart: unless-stopped
-    # Pas de `ports:` — joint uniquement par cloudflared sur le réseau interne.
+    # Pas de `ports:` — joint uniquement par cloudflared sur le réseau partagé.
     networks:
-      - web
-
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: mentalkit-cloudflared
-    restart: unless-stopped
-    # Tunnel locally-managed : piloté par config.yml + credentials .json montés
-    # en lecture seule (voir ./cloudflared/). Pas de token — le .json suffit.
-    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
-    volumes:
-      - ./cloudflared:/etc/cloudflared:ro
-    depends_on:
-      - mentalkit-home
-    networks:
-      - web
+      - mentalkit
 
 networks:
-  web:
-    driver: bridge
+  # Réseau partagé par toutes les stacks de l'écosystème (sites + tunnel).
+  # Créé hors compose : `docker network create mentalkit`.
+  mentalkit:
+    external: true

@@ -1,23 +1,26 @@
-# Déploiement — portail MentalKit sur Unraid (Docker + Cloudflare Tunnel)
+# Déploiement — écosystème MentalKit sur Unraid (Docker + Cloudflare Tunnel)
 
-Le portail est un site **Astro statique**. La stack `docker-compose.yml` lance
-deux conteneurs :
+Le portail est un site **Astro statique**. Son dépôt héberge aussi la **stack
+d'infra partagée** : un **tunnel Cloudflare mutualisé** qui dessert tout
+l'écosystème (le portail *et* les autres sites, chacun dans son propre dépôt).
 
-- **`mentalkit-home`** — build Astro + service statique par Caddy (HTTP interne)
-- **`cloudflared`** — un tunnel Cloudflare **dédié** à ce site, en mode
-  *locally-managed* (piloté par `cloudflared/config.yml`, pas par un token)
+Deux stacks distinctes vivent donc ici :
 
-Le TLS et le domaine `mentalkit.fr` sont gérés par Cloudflare. Aucun port n'est
-ouvert sur la box ni publié sur l'hôte : cloudflared joint le site par son nom
-de conteneur sur le réseau interne de la stack.
+| Stack | Fichier compose | Contenu |
+|-------|-----------------|---------|
+| Site  | `docker-compose.yml` | `mentalkit-home` — build Astro + Caddy (HTTP interne) |
+| Infra | `docker-compose.infra.yml` | `mentalkit-cloudflared` — le tunnel mutualisé |
+
+Toutes les stacks (ce site, `annuaire/`, à venir…) se rejoignent par un réseau
+Docker **externe partagé** nommé `mentalkit`. Le tunnel joint chaque site par
+son nom de conteneur ; aucun port n'est publié sur l'hôte.
 
 ```
-Internet ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──HTTP──> mentalkit-home:80
-                                          (même stack Docker)
+Internet ──HTTPS──> Cloudflare ──tunnel──> mentalkit-cloudflared ──HTTP──┬─> mentalkit-home:80
+                                            (docker-compose.infra.yml)   ├─> wikiperche:80
+                                                                          └─> … (autres sites)
+                              réseau Docker externe "mentalkit"
 ```
-
-> Ce tunnel est **distinct** de ton tunnel `my-journal` existant : chaque projet
-> gère le sien. Rien à modifier côté `my-journal`.
 
 ## Mise en place
 
@@ -26,7 +29,13 @@ Le tunnel est **locally-managed** : son routage est décrit dans
 credentials `cloudflared/<uuid>.json` (git-ignoré, présent seulement sur le
 serveur). Pas de token.
 
-### 1. Créer le tunnel (une seule fois)
+### 1. Le réseau partagé (une seule fois)
+
+```bash
+docker network create mentalkit
+```
+
+### 2. Créer le tunnel (une seule fois)
 
 Depuis une machine où `cloudflared` est authentifié (`cloudflared tunnel login`) :
 
@@ -34,46 +43,67 @@ Depuis une machine où `cloudflared` est authentifié (`cloudflared tunnel login
 cloudflared tunnel create mentalkit
 ```
 
-Cela affiche l'**UUID** du tunnel et écrit `<uuid>.json` (par défaut sous
-`~/.cloudflared/`). L'UUID actuel est déjà inscrit dans `cloudflared/config.yml`.
+Cela affiche l'**UUID** du tunnel et écrit `<uuid>.json`. L'UUID actuel est déjà
+inscrit dans `cloudflared/config.yml`.
 
-### 2. Déposer les credentials sur le serveur
+### 3. Déposer les credentials sur le serveur
 
-Copier `<uuid>.json` dans le dossier `cloudflared/` de la stack, à côté de
-`config.yml` :
+Copier `<uuid>.json` dans `cloudflared/`, à côté de `config.yml` :
 
 ```
 cloudflared/
-├── config.yml                                      # versionné
+├── config.yml                                      # versionné (ingress de TOUS les sites)
 └── d0e69aef-3609-4509-809e-139e2abcc6c0.json       # git-ignoré (secret)
 ```
 
-Le compose le monte en lecture seule sur `/etc/cloudflared`.
+### 4. Router les domaines
 
-### 3. Router le domaine
+Un `route dns` par hostname servi par le tunnel :
 
 ```bash
 cloudflared tunnel route dns mentalkit mentalkit.fr
 cloudflared tunnel route dns mentalkit www.mentalkit.fr
+cloudflared tunnel route dns mentalkit wiki.mentalkit.fr
 ```
 
-Cela crée les CNAME côté Cloudflare. L'`ingress` de `config.yml` renvoie ces
-deux hôtes vers `mentalkit-home:80` (nom du conteneur, même réseau), et tout le
-reste vers un `404`.
+L'`ingress` de `cloudflared/config.yml` renvoie chaque hôte vers le conteneur du
+site correspondant, et tout le reste vers un `404`.
 
-### 4. Lancer
+### 5. Lancer
+
+Les **sites d'abord**, le **tunnel ensuite** (il joint des conteneurs qui doivent
+déjà tourner) :
 
 ```bash
+# le portail
 docker compose up -d --build
-docker compose logs -f cloudflared     # "Registered tunnel connection" = OK
+
+# les autres sites, chacun dans son dépôt
+cd ../annuaire && docker compose up -d --build && cd ../home
+
+# enfin le tunnel mutualisé
+docker compose -f docker-compose.infra.yml up -d
+docker compose -f docker-compose.infra.yml logs -f   # "Registered tunnel connection" = OK
 ```
 
-## Mettre à jour le site
+## Ajouter un site à l'écosystème
 
-```bash
-git pull
-docker compose up -d --build
-```
+1. Le nouveau site expose un conteneur nommé (ex. `briseglace`) sur le réseau
+   externe `mentalkit` (voir le `docker-compose.yml` de `annuaire/` comme modèle).
+2. Ajouter une entrée d'ingress dans `cloudflared/config.yml` :
+   ```yaml
+   - hostname: briseglace.mentalkit.fr
+     service: http://briseglace:80
+   ```
+3. `cloudflared tunnel route dns mentalkit briseglace.mentalkit.fr`
+4. Relancer le tunnel : `docker compose -f docker-compose.infra.yml up -d`
+
+## Mettre à jour
+
+- **Un site** : dans son dépôt, `git pull && docker compose up -d --build`. Le
+  tunnel n'a pas besoin d'être touché.
+- **Le routage / le tunnel** : éditer `cloudflared/config.yml` puis
+  `docker compose -f docker-compose.infra.yml up -d`.
 
 ## Fichiers
 
@@ -81,18 +111,23 @@ docker compose up -d --build
 |----------------------|----------------------------------------------------------|
 | `Dockerfile`         | Multi-stage : build Astro (Node 22) → image Caddy HTTP    |
 | `Caddyfile`          | Sert `/srv` en HTTP :80, en-têtes de sécurité, cache      |
-| `docker-compose.yml` | Services `mentalkit-home` + `cloudflared`, réseau `web`   |
-| `cloudflared/config.yml` | Routage du tunnel (`ingress`), versionné             |
+| `docker-compose.yml` | Stack **site** : `mentalkit-home`, réseau `mentalkit`    |
+| `docker-compose.infra.yml` | Stack **infra** : `mentalkit-cloudflared` (tunnel)  |
+| `cloudflared/config.yml` | Routage mutualisé du tunnel (`ingress`), versionné   |
 | `cloudflared/<uuid>.json` (non versionné) | Credentials du tunnel — secret |
 
 ## Dépannage
 
-- **502 côté Cloudflare** → le service doit être `mentalkit-home:80` (nom du
-  conteneur, pas `localhost`). Vérifier que les deux conteneurs tournent :
-  `docker compose ps`.
+- **502 côté Cloudflare** → le `service:` d'ingress doit cibler le bon nom de
+  conteneur (`mentalkit-home:80`, `wikiperche:80`…), et ce conteneur doit tourner
+  sur le réseau `mentalkit`. Vérifier `docker network inspect mentalkit`.
+- **« network mentalkit not found »** → `docker network create mentalkit` avant
+  tout `up`.
 - **cloudflared ne se connecte pas** → credentials absents ou UUID divergent.
-  Le fichier `cloudflared/<uuid>.json` doit exister et son nom correspondre au
-  `tunnel:` de `config.yml`. `docker compose logs cloudflared` précise l'erreur
-  (ex. « Couldn't read credentials file »).
-- **Tester le rendu du site seul** →
+  `cloudflared/<uuid>.json` doit exister et son nom correspondre au `tunnel:` de
+  `config.yml`. `docker compose -f docker-compose.infra.yml logs cloudflared`.
+- **Un site n'est pas joignable mais le tunnel tourne** → le tunnel a peut-être
+  démarré avant le site. Relancer `docker compose -f docker-compose.infra.yml up -d`
+  une fois le site up.
+- **Tester le rendu du portail seul** →
   `docker run --rm -p 8080:80 mentalkit-home:latest` puis ouvrir `localhost:8080`.
