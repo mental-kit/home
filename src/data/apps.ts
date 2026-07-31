@@ -37,7 +37,7 @@ export const apps: App[] = [
     accent: 'prune',
     platform: 'ressource',
     status: 'live',
-    url: 'https://wikiperche.mentalkit.fr',
+    url: 'https://wiki.mentalkit.fr',
   },
   {
     slug: 'retaphilo',
