@@ -25,7 +25,7 @@ ingress:
     service: http://mentalkit-home:80
   - hostname: www.mentalkit.fr
     service: http://mentalkit-home:80
-  # ── WikiPerché (annuaire/) ───────────────────────────────────────────────
+  # ── Wiki (annuaire/) ───────────────────────────────────────────────
   - hostname: wiki.mentalkit.fr
     service: http://wikiperche:80
   # ── (à venir : briseglace, retaphilo, nutriguide → un service par ligne) ──

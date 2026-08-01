@@ -14,6 +14,31 @@ Le projet est personnel, open source, non commercial, non médical. Il n'est aff
 
 Créer la landing page statique du hub avec **Astro**.
 
+## Commandes
+
+```bash
+npm run dev        # serveur de dev
+npm run build      # build statique → dist/
+npm run preview    # prévisualise le build
+```
+
+## Design system & non-négociables
+
+**Source de vérité des tokens : `../design-system.md`** (charte canonique de
+l'écosystème, extraite à l'origine de ce projet puis généralisée). Les valeurs
+ci-dessous sont reportées dans `src/styles/global.css` ; en cas de divergence, la charte
+fait foi — ne pas recopier de token périmé.
+
+Non-négociables MentalKit (ne s'héritent pas du CLAUDE.md racine, s'appliquent ici) :
+
+- **Crise 3114** : `<a href="tel:3114">` dans l'encart crise, en fin de flux, jamais un
+  bandeau saturé collant en tête.
+- **Aucune gamification**, aucune analytics, aucun cookie, **aucun CDN tiers** (polices
+  auto-hébergées) — détaillé plus bas.
+- **WCAG AA**, clavier, cibles ≥ 44px, `prefers-reduced-motion`.
+- **Français** ; **vouvoiement** (home est un portail qui parle du projet à un visiteur —
+  « vous avez le droit de vérifier » ; charte §11.8).
+
 ## Stack technique
 
 - **Framework** : Astro (dernière version stable)
@@ -45,7 +70,7 @@ La direction est un **index éditorial illustré** : le vocabulaire visuel d'une
   /* Encre */
   --ink:      #211F1C;  /* titres, texte principal */
   --ink-2:    #57544C;  /* corps de texte */
-  --ink-3:    #8F8C82;  /* labels, légendes, métadonnées */
+  --ink-3:    #6B6559;  /* labels, légendes, métadonnées (AA sur les quatre fonds) */
 
   /* Papier — ivoire chaud, PAS de crème gris-vert */
   --paper:    #FDFBF6;  /* fond principal */
@@ -68,7 +93,7 @@ La direction est un **index éditorial illustré** : le vocabulaire visuel d'une
 }
 ```
 
-Attribution des accents par outil : Brise-Glace → forêt, WikiPerché → prune, RétaPhilo → brique, NutriGuide → ocre. Le ciel est en réserve pour les illustrations.
+Attribution des accents par outil : Brise-Glace → forêt, Wiki → prune, RétaPhilo → brique, NutriGuide → ocre. Le ciel est en réserve pour les illustrations.
 
 ### Typographie
 
@@ -107,7 +132,7 @@ Des **illustrations SVG au trait**, inline dans le HTML (pas de fichiers externe
 2. **Composition du hero** (~180×160) — forme organique abstraite : une tige avec feuilles, un cercle sable, une courbe. Asymétrique, pas centrée.
 3. **Un médaillon par outil** (48×48) — cercle de fond dans la teinte pâle de l'accent de l'outil, avec un pictogramme au trait dessus :
    - Brise-Glace → bulle de conversation avec deux points
-   - WikiPerché → livre ouvert
+   - Wiki → livre ouvert
    - RétaPhilo → tracé d'humeur en ligne brisée
    - NutriGuide → bol
 4. **Visage dessiné** (~96×110) dans la section « Pourquoi ces outils existent » — visage simple, sourcils, sourire discret, deux points ocre de part et d'autre. C'est ce qui porte la présence humaine.
@@ -260,7 +285,7 @@ Secondaire, via `prefers-color-scheme: dark`. Le mode clair est la priorité —
     --band:  #2A2621;
     --ink:   #F0EDE6;
     --ink-2: #B5B1A7;
-    --ink-3: #7D7A72;
+    --ink-3: #A6A196;
     --rule:  rgba(240,237,230,0.12);
     /* accents : éclaircir légèrement pour tenir sur fond sombre */
     --brique: #D4694F;
@@ -278,7 +303,7 @@ Les fonds de médaillons doivent être re-dérivés en versions sombres (teintes
 
 ## Accessibilité
 
-- Contraste WCAG AA sur tous les textes. Vérifier `--ink-2` sur `--paper` et `--ink-3` sur `--band`.
+- Contraste WCAG AA sur tous les textes. `--ink-3` (`#6B6559` clair / `#A6A196` sombre) est conforme AA sur **les quatre fonds** de la charte (`paper`, `band`, `surface`, `card`) — toute nouvelle couleur de texte se vérifie contre les quatre, dans les deux modes.
 - Le h1 en weight 500 est un choix de lisibilité, pas seulement esthétique — ne pas le réduire à 400.
 - HTML sémantique : `<main>`, `<section>`, `<nav>`, `<footer>`, un seul `<h1>`
 - `lang="fr"` sur `<html>`
