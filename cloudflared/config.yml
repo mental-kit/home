@@ -28,6 +28,9 @@ ingress:
   # ── Wiki (annuaire/) ───────────────────────────────────────────────
   - hostname: wiki.mentalkit.fr
     service: http://wikiperche:80
-  # ── (à venir : briseglace, retaphilo, nutriguide → un service par ligne) ──
+  # ── Brise-Glace (brise-glace/) ─────────────────────────────────────
+  - hostname: briseglace.mentalkit.fr
+    service: http://brise-glace:80
+  # ── (à venir : retaphilo, nutriguide → un service par ligne) ──
   # Catch-all obligatoire : toute requête non routée ci-dessus reçoit un 404.
   - service: http_status:404
