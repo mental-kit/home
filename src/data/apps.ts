@@ -29,7 +29,7 @@ export const apps: App[] = [
   },
   {
     slug: 'wiki',
-    name: 'wiki',
+    name: 'Wiki',
     description:
       "234 podcasts, vidéos, articles et applis, triés par des personnes concernées. Filtres par trouble, parcours guidé, numéros d'urgence contextuels.",
     meta: 'Bibliothèque · web',
