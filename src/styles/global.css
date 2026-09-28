@@ -87,8 +87,14 @@
   }
 }
 
+/* Palette sombre. Deux déclencheurs, sans jamais se marcher dessus :
+   - la préférence système, tant qu'aucun choix explicite n'a été posé
+     (`:root:not([data-theme])`) ;
+   - le choix explicite de l'internaute (`[data-theme="dark"]`), qui prime
+     et permet aussi de forcer le clair sur un système en sombre.
+   Le mode clair reste la valeur par défaut de :root, rien à redéclarer. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --paper: #1b1a17;
     --band: #2a2621;
     --ink: #f0ede6;
@@ -108,6 +114,27 @@
     --med-ocre: #33291a;
     --med-neutral: #2c2a26;
   }
+}
+
+:root[data-theme='dark'] {
+  --paper: #1b1a17;
+  --band: #2a2621;
+  --ink: #f0ede6;
+  --ink-2: #b5b1a7;
+  --ink-3: #a6a196;
+  --rule: rgba(240, 237, 230, 0.12);
+
+  --brique: #d4694f;
+  --ocre: #e5b45c;
+  --foret: #6a9b74;
+  --prune: #9c7391;
+  --ciel: #7fa3c4;
+
+  --med-foret: #24302a;
+  --med-prune: #2c2530;
+  --med-brique: #332420;
+  --med-ocre: #33291a;
+  --med-neutral: #2c2a26;
 }
 
 /* ---------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import Face from '../components/illustrations/Face.astro';
 import PictoFree from '../components/illustrations/PictoFree.astro';
 import PictoNoScore from '../components/illustrations/PictoNoScore.astro';
 import PictoOpenSource from '../components/illustrations/PictoOpenSource.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { apps } from '../data/apps';
 
 const currentYear = new Date().getFullYear();
@@ -20,7 +21,10 @@ const currentYear = new Date().getFullYear();
         <Logo />
         <span>MentalKit</span>
       </a>
-      <p class="header-label">Outils libres · FR</p>
+      <div class="site-header__aside">
+        <p class="header-label">Outils libres · FR</p>
+        <ThemeToggle />
+      </div>
     </div>
   </header>
 
@@ -199,6 +203,12 @@ const currentYear = new Date().getFullYear();
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+  }
+
+  .site-header__aside {
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
 
   .logo {

@@ -19,6 +19,19 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    {/* Applique le thème choisi avant le premier paint : évite le flash de
+       couleur (FOUC) au chargement. Sans choix stocké, on laisse la préférence
+       système décider via la media-query CSS (aucun data-theme posé). */}
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('mk-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch (_) {}
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
