@@ -54,6 +54,7 @@
   /* Papier */
   --paper: #fdfbf6;
   --band: #f0e4ce;
+  --surface: #f0efec;
 
   /* Cinq accents */
   --brique: #a8452f;
@@ -75,10 +76,25 @@
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     Helvetica, Arial, sans-serif;
+  /* Monospace : pile système uniquement (labels techniques, section open source).
+     Aucune police tierce — contrainte « zéro tiers ». */
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
 
-  /* Espacement */
+  /* Espacement — grille 4pt (charte §5.1) */
   --pad-h: 36px;
   --space-section: 44px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius (charte §5.2, borne basse de la fourchette 8–14px) */
+  --radius-card: 14px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
 }
 
 @media (max-width: 640px) {
@@ -97,6 +113,7 @@
   :root:not([data-theme]) {
     --paper: #1b1a17;
     --band: #2a2621;
+    --surface: #332f2b;
     --ink: #f0ede6;
     --ink-2: #b5b1a7;
     --ink-3: #a6a196;
@@ -119,6 +136,7 @@
 :root[data-theme='dark'] {
   --paper: #1b1a17;
   --band: #2a2621;
+  --surface: #332f2b;
   --ink: #f0ede6;
   --ink-2: #b5b1a7;
   --ink-3: #a6a196;
@@ -257,4 +275,93 @@ svg {
 .skip-link:focus {
   top: 1rem;
   text-decoration: none;
+}
+
+/* Label technique en monospace — petites capitales espacées, ton éditorial/atelier. */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------------------
+   Boutons — cibles ≥ 44px, focus visible hérité de :focus-visible.
+--------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn__arrow {
+  transition: transform 0.18s ease;
+}
+
+.btn:hover .btn__arrow {
+  transform: translateX(3px);
+}
+
+.btn--primary {
+  background: var(--brique);
+  color: var(--paper);
+  border-color: var(--brique);
+}
+
+.btn--primary:hover {
+  background: transparent;
+  color: var(--brique);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.btn--ghost:hover {
+  border-color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   Apparition au scroll — sobre. Sans JS ou sous prefers-reduced-motion,
+   le contenu reste pleinement visible (jamais caché en dur).
+--------------------------------------------------------------------------- */
+
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
