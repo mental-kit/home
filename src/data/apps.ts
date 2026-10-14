@@ -1,6 +1,6 @@
 export type Platform = 'pwa' | 'web' | 'android' | 'ressource';
 export type Status = 'live' | 'soon';
-export type Accent = 'foret' | 'prune' | 'brique' | 'ocre' | 'ciel';
+export type Accent = 'foret' | 'prune' | 'brique' | 'ocre' | 'ciel' | 'teal';
 
 export type App = {
   slug: string;
@@ -72,5 +72,19 @@ export const apps: App[] = [
     platform: 'web',
     status: 'live',
     url: 'https://nutriguide.mentalkit.fr',
+  },
+  {
+    slug: 'fictions',
+    name: 'Fictions',
+    tagline: 'Ce que la fiction dit de la santé mentale.',
+    description:
+      "Séries, films, livres et BD dont l'intrigue touche à la santé mentale. Résumés reformulés, avis, avertissements sur les sujets sensibles.",
+    kind: 'Recensement',
+    meta: 'Web · sans suivi',
+    cta: 'Parcourir',
+    accent: 'teal',
+    platform: 'web',
+    status: 'live',
+    url: 'https://fictions.mentalkit.fr',
   },
 ];

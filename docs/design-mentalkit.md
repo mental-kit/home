@@ -69,6 +69,7 @@ quelques accents précis ; le reste est encre sur papier.
 | Wiki | prune |
 | RétaPhilo | brique |
 | NutriGuide | ocre |
+| Fictions | teal (6e accent, charte §2.2) |
 
 Le **ciel** est en réserve pour les illustrations.
 
@@ -125,6 +126,7 @@ Des **SVG au trait, inline** dans le HTML (pas de fichiers externes, pas de spri
    - Wiki → livre ouvert
    - RétaPhilo → tracé d'humeur en ligne brisée
    - NutriGuide → bol
+   - Fictions → écran avec symbole lecture
 4. **Visage dessiné** (~96×110) dans « Pourquoi ces outils existent » — visage simple,
    sourcils, sourire discret, deux points ocre de part et d'autre. C'est ce qui porte la
    présence humaine.
@@ -165,8 +167,8 @@ remplaçables sans toucher au layout.
 │  droite : composition SVG dans un cadre « MODULE »    │
 ├──────────────────────────────────────────────────────┤
 │ OUTILS (#outils) — en-tête label/label + filet 2px    │
-│  titre display « 04 outils. / À utiliser… »           │
-│  GRILLE 2×2 de cartes sobres à filet (voir plus bas)  │
+│  titre display « 05 outils. / À utiliser… »           │
+│  GRILLE 2 colonnes de cartes sobres à filet (voir plus bas)  │
 ├──────────────────────────────────────────────────────┤
 │ MANIFESTE (#pourquoi) — fond --band                   │
 │  titre « Je n'ai pas construit une plateforme… »      │
@@ -189,7 +191,7 @@ remplaçables sans toucher au layout.
 ### Les outils — cartes sobres à filet (écart assumé avec §11.3)
 
 La charte fait de l'**index en filets** le vocabulaire par défaut des listes. Sur cette
-page, les quatre outils sont présentés en **cartes sobres à filet** : c'est un écart
+page, les cinq outils sont présentés en **cartes sobres à filet** : c'est un écart
 **assumé et borné**, décidé pour cette landing (identité « boîte à outils » plus affirmée).
 
 Contrat de ces cartes, pour rester dans l'esprit de la charte (sobriété, pas d'App Store) :
@@ -203,7 +205,7 @@ Contrat de ces cartes, pour rester dans l'esprit de la charte (sobriété, pas d
 
 > Ce vocabulaire est **local à la landing**. Les listes longues de l'écosystème (Wiki…)
 > restent en index en filets. Le test « dizaines d'items → index » (§11.3) n'est pas
-> franchi ici : quatre outils tiennent en cartes sans faire un mur.
+> franchi ici : cinq outils tiennent en cartes sans faire un mur.
 
 ---
 
@@ -304,7 +306,7 @@ export type App = {
 - h1 ligne 2 (italique brique) : `C'est un outillage.`
 - Intro : `Des applications gratuites, libres et sans collecte, conçues par des personnes directement concernées. Pas un laboratoire. Pas une startup. Pas un abonnement.`
 
-**Index** — label gauche : `L'INDEX DES OUTILS` · label droite : `QUATRE, POUR L'INSTANT`
+**Index** — label gauche : `L'INDEX DES OUTILS` · label droite : `CINQ, POUR L'INSTANT`
 
 **Pourquoi ces outils existent**
 - Label : `POURQUOI CES OUTILS EXISTENT`

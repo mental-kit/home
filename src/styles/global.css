@@ -56,18 +56,20 @@
   --band: #f0e4ce;
   --surface: #f0efec;
 
-  /* Cinq accents */
+  /* Six accents */
   --brique: #a8452f;
   --ocre: #d9a03c;
   --foret: #3f6b4a;
   --prune: #6e4a63;
   --ciel: #5b7fa3;
+  --teal: #14625e;
 
   /* Fonds de médaillons */
   --med-foret: #e6efe8;
   --med-prune: #efe7ed;
   --med-brique: #f6e5e1;
   --med-ocre: #f7eedc;
+  --med-teal: #e3eeec;
   --med-neutral: #e8e5dd;
 
   --rule: rgba(33, 31, 28, 0.12);
@@ -124,11 +126,13 @@
     --foret: #6a9b74;
     --prune: #9c7391;
     --ciel: #7fa3c4;
+    --teal: #6fc4bc;
 
     --med-foret: #24302a;
     --med-prune: #2c2530;
     --med-brique: #332420;
     --med-ocre: #33291a;
+    --med-teal: #1f2d2b;
     --med-neutral: #2c2a26;
   }
 }
@@ -147,11 +151,13 @@
   --foret: #6a9b74;
   --prune: #9c7391;
   --ciel: #7fa3c4;
+  --teal: #6fc4bc;
 
   --med-foret: #24302a;
   --med-prune: #2c2530;
   --med-brique: #332420;
   --med-ocre: #33291a;
+  --med-teal: #1f2d2b;
   --med-neutral: #2c2a26;
 }
 

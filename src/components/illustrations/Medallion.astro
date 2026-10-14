@@ -17,6 +17,7 @@ const strokeByAccent: Record<Accent, string> = {
   brique: '#A8452F',
   ocre: '#D9A03C',
   ciel: '#5B7FA3',
+  teal: '#14625E',
 };
 
 const bgVar = soon ? 'var(--med-neutral)' : `var(--med-${accent})`;
@@ -63,6 +64,37 @@ const stroke = soon ? 'var(--ink-3)' : strokeByAccent[accent];
         stroke-linecap="round"
         stroke-linejoin="round"
       />
+    )
+  }
+
+  {
+    slug === 'fictions' && (
+      <>
+        <rect
+          x="13"
+          y="15"
+          width="22"
+          height="15"
+          rx="2.5"
+          stroke={stroke}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M19 34h10"
+          stroke={stroke}
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M20 20.5v4.5l4-2.25z"
+          stroke={stroke}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </>
     )
   }
 
