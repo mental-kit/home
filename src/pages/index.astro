@@ -4,12 +4,35 @@ import Logo from '../components/illustrations/Logo.astro';
 import HeroComposition from '../components/illustrations/HeroComposition.astro';
 import Medallion from '../components/illustrations/Medallion.astro';
 import Face from '../components/illustrations/Face.astro';
-import PictoFree from '../components/illustrations/PictoFree.astro';
 import PictoNoScore from '../components/illustrations/PictoNoScore.astro';
-import PictoOpenSource from '../components/illustrations/PictoOpenSource.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { apps } from '../data/apps';
 
 const currentYear = new Date().getFullYear();
+
+// Principes du manifeste — composition éditoriale, pas des cartes SaaS.
+const principes = [
+  {
+    label: 'GRATUIT',
+    title: 'Pas de premium, pas de mur',
+    body: "Aucune version payante, aucune fonctionnalité bloquée, aucune inscription obligatoire pour commencer.",
+  },
+  {
+    label: 'SANS MESURE DE VOUS',
+    title: 'Aucun score, aucune série',
+    body: "Rien n'est conçu pour vous faire revenir. Un jour sans n'est jamais un échec.",
+  },
+  {
+    label: 'SANS COLLECTE',
+    title: 'Rien ne fuite vers un tiers',
+    body: "Pas de traceur, pas de cookie, pas de compte. Ce que vous faites reste sur votre appareil.",
+  },
+  {
+    label: 'EXPÉRIENCE VÉCUE',
+    title: "Conçu à partir de besoins réels",
+    body: "Chaque outil part d'un moment précis où rien d'existant n'aidait — pas d'un cahier des charges.",
+  },
+];
 ---
 
 <Layout>
@@ -18,70 +41,105 @@ const currentYear = new Date().getFullYear();
     <div class="container site-header__inner">
       <a href="/" class="logo" aria-label="MentalKit, accueil">
         <Logo />
-        <span>MentalKit</span>
+        <span class="logo__word">MENTALKIT</span>
       </a>
-      <p class="header-label">Outils libres · FR</p>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="#outils" class="site-nav__link">Outils</a>
+        <a href="#pourquoi" class="site-nav__link">Pourquoi</a>
+        <a href="#pourquoi" class="site-nav__link">À propos</a>
+        <span class="site-nav__sep" aria-hidden="true"></span>
+        <span class="site-nav__lang" aria-hidden="true">FR</span>
+        <ThemeToggle />
+      </nav>
     </div>
   </header>
 
   <main id="contenu">
     <!-- 2. Hero -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="hero__grid">
-          <div class="hero__text">
-            <p class="eyebrow">LA BOÎTE À OUTILS DU RÉTABLISSEMENT</p>
-            <h1 id="hero-title" class="hero__title">
-              Le rétablissement n'est pas un chemin.<br />
-              <em class="hero__accent">C'est un outillage.</em>
-            </h1>
-          </div>
-          <div class="hero__illustration">
-            <HeroComposition />
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <p class="eyebrow">LA BOÎTE À OUTILS DU RÉTABLISSEMENT</p>
+          <h1 id="hero-title" class="hero__title">
+            Le rétablissement n'est pas un chemin.<br />
+            <em class="accent-em">C'est une boîte à outils.</em>
+          </h1>
+          <p class="hero__intro">
+            Des outils libres, gratuits et sans collecte, conçus avec et pour
+            les personnes concernées.
+          </p>
+          <div class="hero__actions">
+            <a href="#outils" class="btn btn--primary">
+              Découvrir les outils <span class="btn__arrow" aria-hidden="true"
+                >→</span
+              >
+            </a>
+            <a href="#pourquoi" class="btn btn--ghost">Pourquoi MentalKit ?</a>
           </div>
         </div>
-        <p class="hero__intro">
-          Des applications gratuites, libres et sans collecte, conçues par
-          des personnes directement concernées. Pas un laboratoire. Pas une
-          startup. Pas un abonnement.
-        </p>
+        <div class="hero__aside" aria-hidden="true">
+          <div class="hero__module">
+            <HeroComposition />
+            <span class="hero__module-tab mono">MODULE</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 3. Index des outils -->
-    <section class="index" aria-labelledby="index-title">
+    <!-- 3. Outils -->
+    <section class="tools" id="outils" aria-labelledby="tools-title">
       <div class="container">
-        <div class="index__head">
-          <h2 id="index-title" class="label">L'INDEX DES OUTILS</h2>
-          <p class="label">QUATRE, POUR L'INSTANT</p>
+        <div class="section-head">
+          <span class="label">L'INDEX DES OUTILS</span>
+          <span class="label section-head__aside">QUATRE, POUR L'INSTANT</span>
         </div>
+        <h2 id="tools-title" class="section-title reveal">
+          04 outils.<br />
+          <em class="accent-em">À utiliser comme vous voulez.</em>
+        </h2>
 
-        <ul class="index__list" role="list">
+        <ul class="tools__grid" role="list">
           {
-            apps.map((app) => {
+            apps.map((app, i) => {
               const isLive = app.status === 'live';
+              const num = String(i + 1).padStart(2, '0');
               const Tag = isLive && app.url ? 'a' : 'div';
               return (
-                <li class="index__row">
+                <li class="reveal">
                   <Tag
-                    class="index__row-inner"
-                    {...isLive && app.url ? { href: app.url } : {}}
+                    class={`tool-card tool-card--${app.accent}${isLive ? '' : ' tool-card--soon'}`}
+                    {...isLive && app.url
+                      ? {
+                          href: app.url,
+                          'aria-label': `${app.name} — ${app.tagline} ${app.cta}`,
+                          rel: 'external',
+                        }
+                      : {}}
                   >
-                    <Medallion
-                      slug={app.slug}
-                      accent={app.accent}
-                      soon={!isLive}
-                    />
-                    <div class="index__body">
-                      <h3 class="index__name">{app.name}</h3>
-                      <p class="index__desc">{app.description}</p>
+                    <div class="tool-card__top">
+                      <span class="tool-card__num mono">{num}</span>
+                      <Medallion
+                        slug={app.slug}
+                        accent={app.accent}
+                        soon={!isLive}
+                      />
                     </div>
-                    <div class="index__meta">
-                      <p class="index__meta-text">{app.meta}</p>
+                    <h3 class="tool-card__name">{app.name}</h3>
+                    <p class="tool-card__tagline">{app.tagline}</p>
+                    <p class="tool-card__desc">{app.description}</p>
+                    <div class="tool-card__foot">
+                      <span class="mono tool-card__kind">
+                        {app.kind} · {app.meta}
+                      </span>
                       {isLive ? (
-                        <span class="index__cta">{app.cta} →</span>
+                        <span class="tool-card__cta">
+                          {app.cta}{' '}
+                          <span class="tool-card__arrow" aria-hidden="true">
+                            →
+                          </span>
+                        </span>
                       ) : (
-                        <span class="index__cta index__cta--soon">
+                        <span class="tool-card__cta tool-card__cta--soon">
                           Bientôt
                         </span>
                       )}
@@ -95,79 +153,70 @@ const currentYear = new Date().getFullYear();
       </div>
     </section>
 
-    <!-- 4. Pourquoi ces outils existent -->
-    <section class="why" aria-labelledby="why-title">
-      <div class="container why__grid">
-        <div class="why__face">
-          <Face />
-        </div>
-        <div class="why__text">
-          <h2 id="why-title" class="label">POURQUOI CES OUTILS EXISTENT</h2>
-          <p class="why__quote">
-            J'ai construit ces outils parce que j'en avais besoin.
-          </p>
-          <p class="why__body">
-            Chacun répond à un moment précis où rien d'existant ne m'aidait.
-            Ils sont gratuits parce que le rétablissement ne devrait pas
-            dépendre d'un abonnement, et ouverts parce que vous avez le droit
-            de vérifier ce qui tourne sur votre téléphone.
-          </p>
-          <p class="why__signature">
-            Alexandre — développeur
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Ce qui ne changera pas -->
-    <section class="promise" aria-labelledby="promise-title">
+    <!-- 4. Manifeste + Pourquoi -->
+    <section class="manifesto" id="pourquoi" aria-labelledby="manifesto-title">
       <div class="container">
-        <h2 id="promise-title" class="sr-only">Ce qui ne changera pas</h2>
-        <div class="promise__grid">
-          <div class="promise__item">
-            <PictoFree />
-            <h3 class="promise__title">Gratuit, sans condition</h3>
-            <p>
-              Pas de version premium, pas de fonctionnalité bloquée, pas de
-              mur d'inscription.
-            </p>
+        <div class="section-head">
+          <span class="label">POURQUOI CES OUTILS EXISTENT</span>
+          <span class="label section-head__aside">UN MANIFESTE, PAS UNE OFFRE</span>
+        </div>
+
+        <div class="manifesto__lead reveal">
+          <h2 id="manifesto-title" class="section-title">
+            Je n'ai pas construit une plateforme.<br />
+            <em class="accent-em"
+              >J'ai construit les outils dont j'aurais aimé disposer.</em
+            >
+          </h2>
+          <p class="manifesto__negations">
+            Pas un laboratoire. Pas une startup. Pas un abonnement.
+          </p>
+        </div>
+
+        <ul class="manifesto__principles" role="list">
+          {
+            principes.map((p) => (
+              <li class="principle reveal">
+                <span class="mono principle__label">{p.label}</span>
+                <h3 class="principle__title">{p.title}</h3>
+                <p class="principle__body">{p.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="manifesto__close reveal">
+          <div class="manifesto__face" aria-hidden="true">
+            <Face />
           </div>
-          <div class="promise__item">
-            <PictoNoScore />
-            <h3 class="promise__title">Sans mesure de vous</h3>
-            <p>
-              Aucun score, aucune série à tenir. Un jour sans n'est jamais un
-              échec.
+          <div>
+            <p class="manifesto__central">
+              Les outils numériques de santé mentale n'ont pas besoin de vous
+              retenir. <em class="accent-em">Ils peuvent simplement vous aider.</em>
             </p>
-          </div>
-          <div class="promise__item">
-            <PictoOpenSource />
-            <h3 class="promise__title">Code ouvert, vérifiable</h3>
-            <p>
-              Tout est public. Lisez-le, auditez-le, hébergez-le ailleurs si
-              vous préférez.
-            </p>
+            <p class="manifesto__signature">Alexandre — développeur</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. Avertissement + crise -->
-    <section class="warning" aria-labelledby="warning-title">
-      <div class="container warning__grid">
+    <!-- 6. Aide / crise -->
+    <section class="help" aria-labelledby="help-title">
+      <div class="container help__grid">
         <div>
-          <h2 id="warning-title" class="warning__title">
-            Ces outils ne remplacent personne.
-          </h2>
-          <p>
-            Ni un thérapeute, ni un médecin, ni un proche. Ils sont là pour
-            les intervalles.
+          <h2 id="help-title" class="help__title">Besoin d'aide maintenant ?</h2>
+          <p class="help__body">
+            Les outils MentalKit ne remplacent pas un professionnel de santé, un
+            médecin ou un proche. En cas d'urgence, une ligne existe, gratuite et
+            joignable à toute heure.
           </p>
         </div>
         <div class="crisis">
           <p class="label">EN CAS DE CRISE</p>
           <a href="tel:3114" class="crisis__number">3114</a>
-          <p class="crisis__caption">Prévention du suicide. Gratuit, 24h/24.</p>
+          <p class="crisis__caption">
+            Prévention du suicide · Gratuit · 24h/24 · 7j/7
+          </p>
         </div>
       </div>
     </section>
@@ -176,20 +225,58 @@ const currentYear = new Date().getFullYear();
   <!-- 7. Footer -->
   <footer class="site-footer">
     <div class="container site-footer__inner">
-      <p class="site-footer__legal">
-        Projet personnel, open source, non commercial. © {currentYear}
-      </p>
-      <nav aria-label="Liens du pied de page">
-        <a href="#" rel="external">Code source ↗</a>
+      <div class="site-footer__brand">
+        <p class="site-footer__word">MENTALKIT</p>
+        <p class="site-footer__baseline">
+          Une boîte à outils libre pour le rétablissement.
+        </p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Liens du pied de page">
+        <a href="#outils">Outils</a>
+        <a href="#pourquoi">Pourquoi</a>
+        <a href="/mentions-legales">Mentions légales</a>
+        <a href="/confidentialite">Confidentialité</a>
       </nav>
     </div>
+    <div class="container site-footer__bottom">
+      <p class="site-footer__legal">
+        Projet personnel, non commercial. © {currentYear}
+      </p>
+      <p class="site-footer__made mono">FAIT AVEC L'EXPÉRIENCE VÉCUE</p>
+    </div>
   </footer>
+
+  <script is:inline>
+    // Apparition au scroll — activée uniquement si JS + motion autorisés.
+    // Sans ça, .reveal reste pleinement visible (voir global.css).
+    (() => {
+      const motionOK = !window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      if (!motionOK || !('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('js-reveal');
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    })();
+  </script>
 </Layout>
 
 <style>
-  /* Header */
+  /* ===========================================================================
+     1. HEADER
+  =========================================================================== */
   .site-header {
-    padding-block: 20px;
+    padding-block: 18px;
     border-bottom: 1px solid var(--rule);
   }
 
@@ -198,16 +285,13 @@ const currentYear = new Date().getFullYear();
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
   }
 
   .logo {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--font-serif);
-    font-size: 19px;
-    font-weight: 600;
     color: var(--ink);
   }
 
@@ -216,25 +300,69 @@ const currentYear = new Date().getFullYear();
     color: var(--brique);
   }
 
-  .header-label {
+  .logo__word {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .site-nav__link {
     font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.15em;
+    color: var(--ink-2);
+  }
+
+  .site-nav__link:hover {
+    color: var(--brique);
+    text-decoration: none;
+  }
+
+  .site-nav__sep {
+    width: 1px;
+    height: 16px;
+    background: var(--rule);
+  }
+
+  .site-nav__lang {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
     color: var(--ink-3);
   }
 
-  /* Hero */
-  .hero {
-    padding-block: var(--space-section) 40px;
+  @media (max-width: 780px) {
+    .site-nav {
+      gap: 16px;
+    }
+    .site-nav__sep,
+    .site-nav__lang {
+      display: none;
+    }
   }
 
-  .hero__grid {
-    display: grid;
-    grid-template-columns: 1fr 180px;
-    gap: 24px;
-    align-items: center;
+  @media (max-width: 560px) {
+    .site-nav__link {
+      display: none;
+    }
+  }
+
+  /* ===========================================================================
+     Éléments partagés
+  =========================================================================== */
+  .accent-em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--brique);
   }
 
   .eyebrow {
@@ -244,241 +372,392 @@ const currentYear = new Date().getFullYear();
     text-transform: uppercase;
     letter-spacing: 0.15em;
     color: var(--brique);
-    margin-bottom: 14px;
+    margin-bottom: 18px;
   }
 
-  .hero__title {
-    font-size: clamp(30px, 4.2vw, 43px);
-    font-weight: 500;
-    line-height: 1.25;
-  }
-
-  .hero__accent {
-    font-style: italic;
-    color: var(--brique);
-    font-weight: 500;
-  }
-
-  .hero__illustration {
-    justify-self: end;
-  }
-
-  .hero__intro {
-    max-width: 430px;
-    font-size: 15px;
-    line-height: 1.7;
-    margin-top: 28px;
-  }
-
-  @media (max-width: 720px) {
-    .hero__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .hero__illustration {
-      justify-self: start;
-      margin-top: 16px;
-    }
-  }
-
-  /* Index des outils */
-  .index {
-    padding-block: var(--space-section);
-  }
-
-  .index__head {
+  .section-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
     padding-bottom: 14px;
     border-bottom: 2px solid var(--ink);
-    margin-bottom: 4px;
+    margin-bottom: 28px;
   }
 
-  .index__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .index__row {
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .index__row-inner {
-    display: grid;
-    grid-template-columns: 62px 1fr 120px;
-    align-items: center;
-    gap: 16px;
-    padding-block: 26px;
-    color: inherit;
-    text-decoration: none;
-    min-height: 44px;
-  }
-
-  a.index__row-inner:hover .index__name {
-    color: var(--brique);
-  }
-
-  a.index__row-inner:hover .index__cta {
-    text-decoration: underline;
-  }
-
-  .index__name {
-    font-family: var(--font-serif);
-    font-size: 23px;
-    font-weight: 500;
-    margin-bottom: 4px;
-  }
-
-  .index__desc {
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--ink-2);
-    max-width: 46rem;
-  }
-
-  .index__meta {
+  .section-head__aside {
+    color: var(--ink-3);
     text-align: right;
   }
 
-  .index__meta-text {
-    font-size: 11px;
-    color: var(--ink-3);
-    margin-bottom: 6px;
-  }
-
-  .index__cta {
-    font-size: 12.5px;
+  .section-title {
+    font-size: clamp(28px, 4vw, 40px);
     font-weight: 500;
-    color: var(--brique);
+    line-height: 1.18;
   }
 
-  .index__cta--soon {
+  /* ===========================================================================
+     2. HERO
+  =========================================================================== */
+  .hero {
+    padding-block: clamp(48px, 8vw, 80px) clamp(48px, 8vw, 72px);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .hero__title {
+    font-size: clamp(34px, 6vw, 60px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+  }
+
+  .hero__intro {
+    max-width: 44ch;
+    font-size: clamp(15px, 1.6vw, 17px);
+    line-height: 1.7;
+    margin-top: 24px;
+    color: var(--ink-2);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .hero__aside {
+    justify-self: end;
+    align-self: center;
+  }
+
+  /* « Pièce détachable / module » : cadre à filet, angle arrondi, onglet-label. */
+  .hero__module {
+    position: relative;
+    padding: 20px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+  }
+
+  .hero__module-tab {
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    padding: 2px 8px;
+    background: var(--paper);
+    color: var(--ink-3);
+    font-size: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .hero__aside {
+      justify-self: start;
+      order: -1;
+    }
+    .hero__module {
+      display: inline-block;
+    }
+  }
+
+  /* ===========================================================================
+     3. OUTILS — cartes sobres à filet
+  =========================================================================== */
+  .tools {
+    padding-block: var(--space-section);
+  }
+
+  .tools__grid {
+    list-style: none;
+    padding: 0;
+    margin: 36px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 24px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  a.tool-card:hover {
+    text-decoration: none;
+    border-color: var(--card-accent);
+  }
+
+  /* Accent par carte — via une variable locale, sans sortir des tokens. */
+  .tool-card--foret {
+    --card-accent: var(--foret);
+  }
+  .tool-card--prune {
+    --card-accent: var(--prune);
+  }
+  .tool-card--brique {
+    --card-accent: var(--brique);
+  }
+  .tool-card--ocre {
+    --card-accent: var(--ocre);
+  }
+  .tool-card--ciel {
+    --card-accent: var(--ciel);
+  }
+
+  .tool-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .tool-card__num {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+  }
+
+  .tool-card__name {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* Tagline en encre (pas en accent) : plusieurs accents d'app — dont l'ocre —
+     ne tiennent pas le contraste AA en texte < 24px. La couleur d'app vit dans
+     le médaillon (illustration) et la bordure au survol. Cf. charte §1.1, §11.5. */
+  .tool-card__tagline {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+
+  .tool-card__desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin-top: 12px;
+  }
+
+  .tool-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  .tool-card__kind {
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  /* CTA en encre : les accents d'app (dont l'ocre) ne tiennent pas le contraste,
+     ni en texte (4.5:1) ni en icône (3:1). L'accent vit dans le médaillon et la
+     bordure au survol. */
+  .tool-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .tool-card__arrow {
+    transition: transform 0.2s ease;
+  }
+
+  a.tool-card:hover .tool-card__arrow {
+    transform: translateX(4px);
+  }
+
+  /* Statut « bientôt » — gris neutre, non cliquable. */
+  .tool-card--soon {
+    background: var(--surface, var(--band));
+  }
+  .tool-card--soon .tool-card__name,
+  .tool-card--soon .tool-card__tagline {
+    color: var(--ink-3);
+  }
+  .tool-card__cta--soon {
     color: var(--ink-3);
     font-weight: 400;
   }
 
   @media (max-width: 640px) {
-    .index__row-inner {
-      grid-template-columns: 48px 1fr;
-    }
-
-    .index__meta {
-      grid-column: 2;
-      text-align: left;
-      display: flex;
-      gap: 10px;
-      align-items: baseline;
+    .tools__grid {
+      grid-template-columns: 1fr;
     }
   }
 
-  /* Pourquoi ces outils existent */
-  .why {
+  /* ===========================================================================
+     4. MANIFESTE
+  =========================================================================== */
+  .manifesto {
     background: var(--band);
-    padding-block: 40px;
-    margin-top: var(--space-section);
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
+    padding-block: clamp(48px, 7vw, 72px);
+    margin-top: var(--space-section);
   }
 
-  .why .label {
+  .manifesto .section-head {
+    border-bottom-color: var(--ink);
+  }
+
+  .manifesto__lead {
+    max-width: 40ch;
+  }
+
+  .manifesto__negations {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    color: var(--ink-2);
+    margin-top: 18px;
+  }
+
+  .manifesto__principles {
+    list-style: none;
+    padding: 0;
+    margin: 44px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 40px;
+  }
+
+  .principle {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
+
+  .principle__label {
     color: var(--ink-3);
+    font-size: 10.5px;
   }
 
-  .why__grid {
+  .principle__title {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+
+  .principle__body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin-top: 8px;
+    max-width: 42ch;
+  }
+
+  .manifesto__close {
     display: grid;
     grid-template-columns: 96px 1fr;
     gap: 28px;
-    align-items: start;
+    align-items: center;
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
   }
 
-  .why__quote {
+  .manifesto__central {
     font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 500;
-    font-size: 24px;
+    font-size: clamp(20px, 2.4vw, 26px);
+    line-height: 1.35;
     color: var(--ink);
-    margin-block: 10px 14px;
+    max-width: 30ch;
   }
 
-  .why__body {
-    max-width: 46rem;
-  }
-
-  .why__signature {
+  .manifesto__signature {
     margin-top: 16px;
     font-size: 12.5px;
     color: var(--ink-3);
   }
 
-  @media (max-width: 640px) {
-    .why__grid {
+  @media (max-width: 700px) {
+    .manifesto__principles {
       grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .manifesto__close {
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
   }
 
-  /* Ce qui ne changera pas */
-  .promise {
-    padding-block: var(--space-section);
-  }
-
-  .promise__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-  }
-
-  .promise__item svg {
-    margin-bottom: 12px;
-  }
-
-  .promise__title {
-    font-size: 18px;
-    font-weight: 500;
-    margin-bottom: 8px;
-  }
-
-  @media (max-width: 720px) {
-    .promise__grid {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-  }
-
-  /* Avertissement + crise */
-  .warning {
+  /* ===========================================================================
+     6. AIDE / CRISE
+  =========================================================================== */
+  .help {
     padding-block: var(--space-section);
     border-top: 1px solid var(--rule);
   }
 
-  .warning__grid {
+  .help__grid {
     display: grid;
-    grid-template-columns: 1fr 240px;
-    gap: 28px;
-    align-items: start;
+    grid-template-columns: 1fr 260px;
+    gap: 32px;
+    align-items: center;
   }
 
-  .warning__title {
-    font-style: italic;
-    font-size: 22px;
+  .help__title {
+    font-size: 24px;
     font-weight: 500;
     margin-bottom: 10px;
   }
 
+  .help__body {
+    max-width: 52ch;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
   .crisis {
     border: 1px solid var(--brique);
-    padding: 20px;
+    border-radius: var(--radius);
+    padding: 22px;
   }
 
   .crisis__number {
-    display: block;
+    display: inline-block;
     font-family: var(--font-serif);
-    font-size: 27px;
+    font-size: 34px;
     font-weight: 600;
     color: var(--brique);
-    margin-block: 6px 4px;
+    margin-block: 8px 6px;
+  }
+
+  .crisis__number:hover {
+    text-decoration: none;
   }
 
   .crisis__caption {
@@ -486,31 +765,80 @@ const currentYear = new Date().getFullYear();
     color: var(--ink-3);
   }
 
-  @media (max-width: 640px) {
-    .warning__grid {
+  @media (max-width: 620px) {
+    .help__grid {
       grid-template-columns: 1fr;
     }
   }
 
-  /* Footer */
+  /* ===========================================================================
+     7. FOOTER
+  =========================================================================== */
   .site-footer {
-    padding-block: 24px;
     border-top: 1px solid var(--rule);
+    padding-block: 36px 24px;
   }
 
   .site-footer__inner {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    gap: 28px;
+    padding-bottom: 28px;
+  }
+
+  .site-footer__word {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+
+  .site-footer__baseline {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin-top: 6px;
+    max-width: 36ch;
+  }
+
+  .site-footer__nav {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 10px 40px;
+  }
+
+  .site-footer__nav a {
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--brique);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
   }
 
   .site-footer__legal {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--ink-3);
   }
 
-  .site-footer nav a {
-    font-size: 12.5px;
+  .site-footer__made {
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 560px) {
+    .site-footer__nav {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

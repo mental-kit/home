@@ -1,0 +1,15 @@
+{
+  "$comment": "Comportements déterministes du projet. Le hook fait respecter le 'zéro tiers' au-delà de la simple consigne CLAUDE.md. Vérifie le schéma de hooks contre ta version de Claude Code : il évolue.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/no-third-party.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
