@@ -31,9 +31,10 @@ ingress:
   # ── Brise-Glace (brise-glace/) ─────────────────────────────────────
   - hostname: briseglace.mentalkit.fr
     service: http://brise-glace:80
-  
+  # ── Fictions et santé mentale (fictions/) ──────────────────────────
+  # nginx-unprivileged écoute sur 8080 (et non 80).
   - hostname: fictions.mentalkit.fr
-    service: http://mentalkit-fictions:80
+    service: http://mentalkit-fictions:8080
   # ── (à venir : retaphilo, nutriguide → un service par ligne) ──
   # Catch-all obligatoire : toute requête non routée ci-dessus reçoit un 404.
   - service: http_status:404
