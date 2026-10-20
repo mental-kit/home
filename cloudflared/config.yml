@@ -35,6 +35,9 @@ ingress:
   # nginx-unprivileged écoute sur 8080 (et non 80).
   - hostname: fictions.mentalkit.fr
     service: http://mentalkit-fictions:8080
+  # ── Jalons (jalons/) ───────────────────────────────────────────────
+  - hostname: jalons.mentalkit.fr
+    service: http://jalons:80
   # ── (à venir : retaphilo, nutriguide → un service par ligne) ──
   # Catch-all obligatoire : toute requête non routée ci-dessus reçoit un 404.
   - service: http_status:404
