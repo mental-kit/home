@@ -38,9 +38,10 @@ ingress:
   # ── Jalons (jalons/) ───────────────────────────────────────────────
   - hostname: jalons.mentalkit.fr
     service: http://jalons:80
-  
+  # ── NutriGuide (Nutri-guide/) ──────────────────────────────────────
+  # Serveur Express (proxy /api/chat + statique) : écoute sur 3000 (et non 80).
   - hostname: nutriguide.mentalkit.fr
-    service: http://nutriguide:80
-  # ── (à venir : retaphilo, nutriguide → un service par ligne) ──
+    service: http://nutriguide:3000
+  # ── (à venir : retaphilo → un service par ligne) ──
   # Catch-all obligatoire : toute requête non routée ci-dessus reçoit un 404.
   - service: http_status:404
