@@ -38,6 +38,9 @@ ingress:
   # ── Jalons (jalons/) ───────────────────────────────────────────────
   - hostname: jalons.mentalkit.fr
     service: http://jalons:80
+  
+  - hostname: nutriguide.mentalkit.fr
+    service: http://nutriguide:80
   # ── (à venir : retaphilo, nutriguide → un service par ligne) ──
   # Catch-all obligatoire : toute requête non routée ci-dessus reçoit un 404.
   - service: http_status:404
