@@ -143,9 +143,8 @@ Projet personnel, mais les corrections et suggestions sont bienvenues.
 
 ## Licence
 
-[À COMPLÉTER] — aucun fichier `LICENSE` n'est présent dans le dépôt. Le projet se déclare
-« open source » (voir en-tête) ; préciser ici la licence retenue.
+Distribué sous licence **MIT** — © 2026 Alexandre Lababsa. Voir [`LICENSE`](./LICENSE).
 
 ## Auteur
 
-**Alexandre** — développeur.
+[Alexandre Lababsa](https://github.com/a-lababsa)
